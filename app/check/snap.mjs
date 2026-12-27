@@ -1,0 +1,2 @@
+// One picture of a local page: node check/snap.mjs FILE_OR_URL OUT.png WIDTH HEIGHT [SCALE]
+import {chromium} from 'playwright-core';const [,,u,out,w,h,s=2]=process.argv,b=await chromium.launch({executablePath:process.env.CHROME,args:['--mute-audio']}),p=await b.newPage({viewport:{width:+w,height:+h},deviceScaleFactor:+s});await p.goto(u);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);await p.screenshot({path:out});await b.close()

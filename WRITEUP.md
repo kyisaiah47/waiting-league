@@ -19,7 +19,7 @@ A point is one week of waiting, at the pace similar animals found homes. The mod
 
 It asks three plain questions. Will this animal go home in the first week? If not, by day 30? If not, by day 90? Each answer gives its own number, so an animal still waiting on day 8 or day 31 becomes worth more or less from then on. Each reason on a card is that feature's exact share, so the reasons always add up to the number.
 
-![A card with its reasons](CARD_IMAGE)
+![A home on every phone, a card with its reasons, and a vaccination paid for together](CARD_IMAGE)
 
 ## Are the points fair?
 Fair means every kind of animal earns the same per place in a squad. We checked 12 groups we did not choose by our own model: youngest, oldest, cats, dogs, few photos and so on. Every animal was scored by a model that never saw it or its rescuer.
