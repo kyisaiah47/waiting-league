@@ -17,7 +17,7 @@ No weekly chore. Empty places refill overnight, and in 1,000 replayed seasons do
 **One true line.** Once a week you can write one sentence for a waiting animal, helped by what is slowing its home. The rescuer checks that it is true. Then it goes on the animal's page, friends can cheer it, and the sponsor adds RM2 (our guess, test money) from the same limit. In our data, 32% of animals with under 20 words had no home by day 100, against 25% with 100 or more. That does not prove a line helps.
 
 ## The points
-A point is one week of waiting, at the pace similar animals found homes. The model learned from 14,993 past PetFinder.my listings: age, size, breed, health, photos, write-up, fee. It is small: 220 decision trees in 81 KB, with no AI service.
+A point is one week of waiting, at the pace similar animals found homes. The model learned from 14,993 past PetFinder.my listings: age, size, breed, health, photos, write-up, fee. It is small: 220 decision trees in one 81 KB file inside the game. Our server sets every animal's points with it, and the page explains them with it. No AI service is called. One script retrains it.
 
 It asks three plain questions. Will this animal go home in the first week? If not, by day 30? If not, by day 90? Each answer gives its own number, so an animal still waiting on day 8 or day 31 becomes worth more or less from then on. Points stop at 40. Our data stops near 100 days, so bigger numbers assume the same pace. The reasons on a card are exact shares, so they always add up to the number.
 
