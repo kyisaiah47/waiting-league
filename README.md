@@ -24,17 +24,20 @@ Try it with friends: start a league, share the code, and open the rescuer's page
 | `app/src/client/` | The game and the rescuer's page |
 | `app/check/live.mjs` | Six players and a rescuer in one league, checked for the same result on every screen |
 | `app/check/record.mjs` | Films three separate browsers in one league |
-| `ml/` | Training, fairness, loophole and replay checks |
-| `results/` | The numbers those checks produced |
+| `ml/` | Training, fairness, cheating, choices and replay checks, and the search for fairer points |
+| `notebook/` | The Kaggle notebook, built from `ml/` by `ml/notebook.py`, and what the search found |
+| `results/` | The numbers those checks produced in the notebook. `this-computer/` holds the same checks run on our own computer |
 
 ## Train it again
 Download the contest data from [PetFinder.my AI Fur Good](https://www.kaggle.com/competitions/petfinder-ai-fur-good) and keep it outside this repository. It may not be shared, so it is not here.
 ```
 pip install pandas scikit-learn lightgbm
 python ml/export.py train.csv model.json check.json
-python ml/fairness.py train.csv fairness.json
+OOF=points.npz python ml/fairness.py train.csv fairness.json ml/general_ai.py
+EDGE=edge.npz python ml/exploit.py train.csv points.npz exploit.json
+EXPERT=edge.npz python ml/choices.py train.csv points.npz choices.json 1000
 ```
-Every animal is tested by a model that never saw it or its rescuer. See [RESULTS.md](RESULTS.md) for the numbers, including what did not work, and [MONEY.md](MONEY.md) for the money and its sources.
+Every animal is tested by a model that never saw it or its rescuer. See [RESULTS.md](RESULTS.md) for the numbers, including what did not work, [notebook/search.md](notebook/search.md) for the search that we did not ship, and [MONEY.md](MONEY.md) for the money and its sources.
 
 ## Credits
 Model data: PetFinder.my, through the Kaggle contest. Code: Apache 2.0. Text: CC BY 4.0. Fonts: Gabarito and Atkinson Hyperlegible Next, both OFL.

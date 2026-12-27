@@ -63,9 +63,9 @@ function bind(p:Pick<Pal,"rig">,running=false){
 }
 
 type Trot=NonNullable<Pal['trot']>
-type Turn={sign:number,z:number,seat:Float32Array,stand:Float32Array,mesh:Float32Array}
+type Turn={seatPivot:number,standPivot:number,sign:number,z:number,seat:Float32Array,stand:Float32Array,mesh:Float32Array}
 type Action={tr:Turn,running:HTMLImageElement,amount:number,blend:number,dip:number,lean:number,feet?:number[]}
-type Pose={warp:Float32Array,amount:number,dip:number,lean:number,feet?:number[]}
+type Pose={pivot:number,warp:Float32Array,amount:number,dip:number,lean:number,feet?:number[]}
 
 // Both poses use the same ground origin, looking left. Express the changes
 // in each picture's own pixels so the renderer can keep the original UVs.
@@ -101,7 +101,7 @@ function turn(p:Pal,t:Trot,sign:number):Turn{
       const fall=Math.min(1,62/(radius||1))
       const fx=ex+fall*(scale*u-rot*v)+noseX*muzzle
       const fy=ey+fall*(scale*v+rot*u)+noseY*muzzle
-      const face=ease((a.neck[1]-v-a.eye[1]+9)/Math.max(29,a.neck[1]-a.nose[1]+8))
+      const face=ease((a.neck[1]-y+9)/Math.max(29,a.neck[1]-a.nose[1]+8))
       // The lead paw reaches out while the inside foreleg bears weight.
       const side=ease((x-l[0])/(r[0]-l[0]||1))
       const px=mix(b.paws[0][0]-l[0],b.paws[1][0]-r[0],side)
@@ -123,7 +123,7 @@ function turn(p:Pal,t:Trot,sign:number):Turn{
     }
     return out
   }
-  return {sign,z,seat:field(false),stand:field(true),mesh:bind(t,true)}
+  return {seatPivot:190+sit.eye[0]/dir,standPivot:190+run.eye[0]/z,sign,z,seat:field(false),stand:field(true),mesh:bind(t,true)}
 }
 
 type Route=(u:number)=>number[]
@@ -173,7 +173,20 @@ function renderer(canvas:HTMLCanvasElement){
       gl!.shaderSource(s,src);gl!.compileShader(s);gl!.attachShader(program,s);gl!.deleteShader(s)
     }
     shader(gl.VERTEX_SHADER,'attribute vec4 a; varying vec2 uv; void main(){gl_Position=vec4(a.xy,0.,1.);uv=a.zw;}')
-    shader(gl.FRAGMENT_SHADER,'precision mediump float; varying vec2 uv; uniform sampler2D pic; uniform float alpha; uniform bool dual; void main(){if(dual){vec2 p=vec2(uv.x*.5,1.-uv.y);gl_FragColor=mix(texture2D(pic,p),texture2D(pic,p+vec2(.5,0.)),alpha);}else gl_FragColor=texture2D(pic,uv)*alpha;}')
+    shader(gl.FRAGMENT_SHADER,`precision mediump float;
+      varying vec2 uv;
+      uniform sampler2D pic;
+      uniform float alpha;
+      uniform bool dual;
+      void main(){
+        if(dual){
+          vec2 p=vec2(uv.x*.5,1.-uv.y);
+          vec4 a=texture2D(pic,p), b=texture2D(pic,p+vec2(.5,0.));
+          // Keep the long overlap on the face, shorter on unmatched outlines.
+          float t=mix(alpha,smoothstep(.18,.82,alpha),abs(a.a-b.a));
+          gl_FragColor=mix(a,b,t);
+        }else gl_FragColor=texture2D(pic,uv)*alpha;
+      }`)
     gl.linkProgram(program);gl.useProgram(program)
     dual=gl.getUniformLocation(program,'dual')
     opacity=gl.getUniformLocation(program,'alpha')
@@ -244,15 +257,26 @@ function renderer(canvas:HTMLCanvasElement){
       if(ctx){
         ctx.save();ctx.translate(x,y);ctx.scale(w/380,h/400);ctx.globalAlpha*=alpha
         if(!mesh)ctx.drawImage(img,-190,-400,380,400)
-        else for(let i=0;i<40;i++){
-          const t=i/40
-          let offset=0,drop=0
-          if(pose){
-            const k=(Math.round(t*rows)*(cols+1)+Math.round(cols*(.5+pose.lean*.001)))*2
-            offset=pose.amount*pose.warp[k]+pose.lean*(1-t)
-            drop=pose.amount*pose.warp[k+1]+pose.dip*(1-t)
+        else if(pose){
+          // The fallback samples a continuous spine through the same field.
+          // Map both strip edges so a rising head cannot open horizontal gaps.
+          const col=Math.round(pose.pivot*cols/380)
+          let left=0,top=0
+          for(let row=0;row<=rows;row++){
+            const i=row*(cols+1)+col,v=row/rows
+            const torso=1-ease((v*400-210)/174)
+            const offset=pose.amount*pose.warp[i*2]+pose.lean*torso+tilt*150*(1-v)
+            const drop=pose.amount*pose.warp[i*2+1]+pose.dip*torso
+            const next=400*(v-1)+drop
+            if(row&&next>top){
+              const sy=(row-1)*400/rows
+              ctx.drawImage(img,0,sy,380,400/rows+1,(offset+left)*.5-190,top,380,next-top+1)
+            }
+            left=offset;top=next
           }
-          ctx.drawImage(img,0,i*10,380,11,-190+offset+tilt*150*(1-t)+step*dx*t**5,400*(t-1)*(1+stretch)+drop,380,11*(1+stretch))
+        }else for(let i=0;i<40;i++){
+          const t=i/40
+          ctx.drawImage(img,0,i*10,380,11,-190+tilt*150*(1-t)+step*dx*t**5,400*(t-1)*(1+stretch),380,11*(1+stretch))
         }
         ctx.restore();return
       }
@@ -425,9 +449,9 @@ export function createPark(host:HTMLElement,opts:{door:Door,reduced:boolean}){
             const arc=fresh?0:-Math.min(57,Math.abs(bx-ax)*.27,Math.abs(by-ay)*.21)
             const running=p.trot&&images.get(p.trot.src)
             // Commit at launch, never swap pictures halfway down the pitch.
-            if(t.turn===undefined&&clock>=t.start&&(home||time>0)){
+            if(t.turn===undefined&&clock>=t.start&&(home||running?.naturalWidth||time>=.075)){
               const ready=(rig?:Trot['rig'])=>rig&&['left_eye','right_eye','nose','neck','left_front_paw','right_front_paw','tail_bottom'].every(k=>rig[k])
-              t.turn=ready(p.rig)&&p.trot&&ready(p.trot.rig)&&running?.naturalWidth?turn(p,p.trot,bx>ax?-1:1):null
+              t.turn=ready(p.rig)&&p.trot&&ready(p.trot.rig)&&p.trot.rig.left_back_paw&&p.trot.rig.right_back_paw&&running?.naturalWidth?turn(p,p.trot,bx>ax?-1:1):null
             }
             const tr=t.turn
             const fromH=home?p.h:fresh?p.h*1.06:farH,toH=home?farH:p.h
@@ -437,22 +461,13 @@ export function createPark(host:HTMLElement,opts:{door:Door,reduced:boolean}){
               const q=tr&&Math.abs(ratio-1)>.01?(ratio**f-1)/(ratio-1):f
               return [mix(ax,bx,q),mix(ay,by,q)-arc*4*q*(1-q),mix(fromH,toH,q)]
             }
-            const q=progress(u)
-            x=mix(ax,bx,q);y=mix(ay,by,q)-arc*4*q*(1-q)
-            h=mix(home?p.h:fresh?p.h*1.06:farH,home?farH:p.h,q)
-            const vx=bx-ax,vy=by-ay-4*arc*(1-2*q),dist=Math.hypot(vx,vy)||1
-            dx=vx/dist*sign;dy=vy/dist
             const gait=Math.min(1,u/.16,(1-u)/.16)
-            const phase=(time-delay)*Math.PI*2*3.35
-            const push=home?pulse(time/.27):0
-            const sit=(p.rig?.tail_bottom?.[1]??0)>285
-            const hop=home&&sit?pulse((time-.21)/.37):0
             const glance=home?pulse((time-delay-t.run+.1)/.63):0
             const enter=home?ease((time-delay-t.run-.45)/.37):fresh?0:1-ease((time-.24)/.35)
-            alpha=1-enter;y-=door.h*.19*enter;h*=1-.3*enter
+            const position=route(u)
+            alpha=1-enter
+            x=position[0];y=position[1]-door.h*.19*enter;h=position[2]*(1-.3*enter)
             if(tr&&running?.naturalWidth&&p.trot){
-              const position=route(u)
-              x=position[0];y=position[1]-door.h*.19*enter;h=position[2]*(1-.3*enter)
               const distance=Math.hypot(bx-ax,by-ay)
               const cycles=Math.max(2.8*t.run,distance/(Math.sqrt(fromH*toH)*tr.z*.68))
               const beats=u*cycles*Math.PI*2
@@ -470,15 +485,22 @@ export function createPark(host:HTMLElement,opts:{door:Door,reduced:boolean}){
               wag=.17*Math.sin(beats*.65-.9)*gait+.14*glance
               ear=6*gait*Math.sin(2*beats-.85)+5*(drive-gather)
             }else{
-            const swing=Math.sin(phase),contact=Math.cos(phase)
-            const reach=Math.min(sit?21:34,dist*400/(h*t.run*.84*21))*gait
-            step=-swing*reach;lift=-contact*(sit?19:32)*gait
-            jump=hop*.083+gait*(sit?.069:.032)*swing*swing
-            stretch=-.096*push+.025*hop+((sit?.057:.011)*swing*swing-.032*contact**2)*gait-.047*pulse((time-delay-t.run)/.23)
-            tilt=sign*(.17*glance+.045*swing*gait)-dx*.075*gait
-            look=sign*15*glance+dx*11*gait
-            wag=(sit?.125:.32)*Math.sin(phase*.64)*gait+.2*glance
-            ear=9*(hop-push)+8*gait*Math.sin(phase*2-.7)
+              const q=progress(u)
+              const vx=bx-ax,vy=by-ay-4*arc*(1-2*q),dist=Math.hypot(vx,vy)||1
+              dx=vx/dist*sign;dy=vy/dist
+              const phase=(time-delay)*Math.PI*2*3.35
+              const push=home?pulse(time/.27):0
+              const sit=(p.rig?.tail_bottom?.[1]??0)>285
+              const hop=home&&sit?pulse((time-.21)/.37):0
+              const swing=Math.sin(phase),contact=Math.cos(phase)
+              const reach=Math.min(sit?21:34,dist*400/(h*t.run*.84*21))*gait
+              step=-swing*reach;lift=-contact*(sit?19:32)*gait
+              jump=hop*.083+gait*(sit?.069:.032)*swing*swing
+              stretch=-.096*push+.025*hop+((sit?.057:.011)*swing*swing-.032*contact**2)*gait-.047*pulse((time-delay-t.run)/.23)
+              tilt=sign*(.17*glance+.045*swing*gait)-dx*.075*gait
+              look=sign*15*glance+dx*11*gait
+              wag=(sit?.125:.32)*Math.sin(phase*.64)*gait+.2*glance
+              ear=9*(hop-push)+8*gait*Math.sin(phase*2-.7)
             }
           }
         }
@@ -514,7 +536,7 @@ export function createPark(host:HTMLElement,opts:{door:Door,reduced:boolean}){
           const warp=standing?tr.stand:tr.seat
           view.draw(standing?running:img,both?h*.92:x,both?h*1.36:y,h*.95*dir*z,h*z,alpha,
             standing?tr.mesh:mesh,standing?tilt:0,ear,standing?wag:0,standing?look:0,0,0,0,0,0,
-            {warp,amount:standing?1-amount:amount,dip:dip/z,lean:lean*dir*tr.sign/z,feet:standing?feet:undefined})
+            {pivot:standing?tr.standPivot:tr.seatPivot,warp,amount:standing?1-amount:amount,dip:dip/z,lean:lean*dir*tr.sign/z,feet:standing?feet:undefined})
         }
         if(both)view.overlap(x,y,h,blend,pose)
         else pose(blend===1)

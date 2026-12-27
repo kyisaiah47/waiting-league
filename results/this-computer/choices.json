@@ -1,0 +1,89 @@
+{
+ "seasons": 1000,
+ "ways": {
+  "nothing": {
+   "points": 145.8,
+   "points_range": 3.4,
+   "against_nothing": 0.0,
+   "against_range": 0.0,
+   "wins": 0.158,
+   "wins_range": 0.023,
+   "last": 0.16,
+   "spread": 54.2,
+   "homes_week": 0.81,
+   "weeks_with_own_home": 0.55,
+   "longest_wait_days": 25.0,
+   "days_with_league_home": 0.503
+  },
+  "coin flips": {
+   "points": 147.9,
+   "points_range": 3.4,
+   "against_nothing": 0.015,
+   "against_range": 0.033,
+   "wins": 0.186,
+   "wins_range": 0.024,
+   "last": 0.173,
+   "spread": 54.9,
+   "homes_week": 0.83,
+   "weeks_with_own_home": 0.557,
+   "longest_wait_days": 24.0,
+   "days_with_league_home": 0.506
+  },
+  "quick": {
+   "points": 153.0,
+   "points_range": 2.7,
+   "against_nothing": 0.05,
+   "against_range": 0.03,
+   "wins": 0.172,
+   "wins_range": 0.023,
+   "last": 0.087,
+   "spread": 43.4,
+   "homes_week": 1.16,
+   "weeks_with_own_home": 0.678,
+   "longest_wait_days": 20.0,
+   "days_with_league_home": 0.525
+  },
+  "brave": {
+   "points": 133.2,
+   "points_range": 3.9,
+   "against_nothing": -0.086,
+   "against_range": 0.036,
+   "wins": 0.144,
+   "wins_range": 0.022,
+   "last": 0.259,
+   "spread": 63.3,
+   "homes_week": 0.44,
+   "weeks_with_own_home": 0.357,
+   "longest_wait_days": 36.0,
+   "days_with_league_home": 0.475
+  },
+  "reads the table": {
+   "points": 140.6,
+   "points_range": 3.7,
+   "against_nothing": -0.035,
+   "against_range": 0.034,
+   "wins": 0.192,
+   "wins_range": 0.024,
+   "last": 0.238,
+   "spread": 59.5,
+   "homes_week": 0.69,
+   "weeks_with_own_home": 0.484,
+   "longest_wait_days": 28.0,
+   "days_with_league_home": 0.493
+  },
+  "expert": {
+   "points": 157.4,
+   "points_range": 3.7,
+   "against_nothing": 0.079,
+   "against_range": 0.035,
+   "wins": 0.24,
+   "wins_range": 0.026,
+   "last": 0.138,
+   "spread": 59.9,
+   "homes_week": 0.87,
+   "weeks_with_own_home": 0.575,
+   "longest_wait_days": 24.0,
+   "days_with_league_home": 0.505
+  }
+ }
+}

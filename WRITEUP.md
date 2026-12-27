@@ -12,7 +12,7 @@ You and up to five friends each keep a squad of 11 animals that are waiting for 
 ## Why a league
 People already pay attention for months to athletes they will never meet, because a friend picked a different one. Charity leagues exist and raise money: £3,400 in [one](https://justgiving.com/fundraising/fplcalm), £720 from 18 people in [another](https://www.justgiving.com/campaign/hfcfpl2526). They score footballers. Ours scores the animals.
 
-No buy-in, no prize, no weekly chore. Empty places refill overnight, and in 1,000 replayed seasons doing nothing did as well as choosing at random. Four choices are there if you want them: the opening squad, a captain, who steps in, and swaps. A player who uses the points well wins 24% of six-team leagues, against 17% by luck.
+No buy-in, no prize, no weekly chore. Empty places refill overnight, and in 1,000 replayed seasons doing nothing did as well as choosing at random. Four choices are there if you want them: the opening squad, a captain, who steps in, and swaps. Going by the numbers alone changes your season, not your odds: small ones bring more homes, big ones bring rare, big days. Someone who knows more than our model wins 21% of leagues, against 17% by luck.
 
 ## The points
 A point is one expected week of waiting. The model learned from 14,993 past PetFinder.my listings: age, size, breed, health, photos, write-up, fee. It is small on purpose: 220 decision trees in an 85 KB file, running on our own server with no AI service.
@@ -26,18 +26,18 @@ Fair means every kind of animal earns the same per place in a squad. We checked 
 
 | Way to set points | Worst group off by | Average group off by | What a cheater gains |
 |---|---|---|---|
-| Same for all | 50% | 23% | 87% |
-| General AI's formula | 24% | 13% | 89% |
-| Age and type | 25% | 12% | 79% |
-| Simple rule from the data | 27% | 11% | 51% |
-| Straight-line model | 8.5% | 2.7% | 43% |
-| **Ours** | **6.8%** (4.8 to 14.6) | **2.6%** (2.0 to 5.6) | **24%** (17 to 31) |
+| Same for all | 49% | 23% | 83% |
+| General AI's formula | 24% | 13% | 83% |
+| Age and type | 25% | 11% | 71% |
+| Simple rule from the data | 27% | 11% | 50% |
+| Straight-line model | 8.2% | 2.6% | 42% |
+| **Ours** | **8.0%** (4.7 to 15) | **2.6%** (2.1 to 5.7) | **20%** (14 to 28) |
 
 **On fairness, ours ties with a plain straight-line model.** It was better in only 60% of 400 redraws. We say as fair as the best simple model, not fairer.
 
-**Ours is harder to cheat.** We gave an attacker their own model, trained on the same data, and let them take only the animals ours underpays. They gained 24%, against 43% with the straight line. A captain, which counts double, moves this to 25% and 48%.
+**Ours is harder to cheat.** We gave an attacker their own model, trained on the same data, and let them take only the animals ours underpays. They gained 20%, against 42% with the straight line. A captain, who counts double, moves this to 22% and 47%.
 
-**What is still wrong:** animals with few photos, and those a general AI calls hard, are about 7% underpaid. SEARCH_RESULT
+**What is still wrong:** animals with few photos, and those a general AI calls hard, are 5% and 8% underpaid. We searched for a fix without looking at the test groups. The best one closed under one point of that gap and needed five models, so we kept the small one.
 
 ## When a dog comes back
 It happens, and most demos skip it. The rescuer taps once. The points leave the table, the money goes back under the sponsor's limit, and the receipt says why. Every phone reads the same list of events, so they cannot disagree. We tested it with six players and a rescuer at once, with lost connections and double taps.

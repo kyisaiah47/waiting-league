@@ -1,5 +1,7 @@
 # Results: is it fun enough, and are the points fair?
 
+*The first section is our early replay, used to choose the squad size. Section 3 is the newer one, with choices.*
+
 ## 1. How often does a player have something to see?
 **Better, but not solved. With 11 animals instead of 5, a player has an own animal go home in 57 to 65% of weeks. That still leaves about four weeks in ten without one.**
 
@@ -41,46 +43,67 @@ Fifteen is livelier but too many faces for a phone, and players stop knowing the
 
 | Way to set points | Worst group is off by | Average group is off by |
 |---|---|---|
-| Same points for all | 50% (42 to 58) | 23% (20 to 26) |
-| Age and type | 25% (20 to 34) | 12% (10 to 15) |
-| General AI's formula | 24% (21 to 30) | 13% (11 to 15) |
-| **New, tougher rival:** simple rule made from the data | 27% (19 to 35) | 11% (9 to 14) |
-| Straight-line model | 8.5% (6 to 15) | 2.7% (2.6 to 6.0) |
-| **Ours** | **6.8% (4.8 to 14.6)** | **2.6% (2.0 to 5.6)** |
+| Same points for all | 49% (42 to 58) | 23% (20 to 26) |
+| Age and type | 25% (20 to 33) | 11% (10 to 14) |
+| General AI's formula | 24% (21 to 30) | 13% (10 to 15) |
+| Simple rule from the data | 27% (20 to 35) | 11% (9 to 14) |
+| Straight-line model | 8.2% (6 to 15) | 2.6% (2 to 6) |
+| **Ours** | 8.0% (5 to 15) | 2.6% (2 to 6) |
 
-Ours beat all four simple rivals in every one of the 400 redraws. It beat the straight-line model in only 60% of them, which is **a tie**.
+Ours beat all four simple rivals in every one of the 400 redraws. It beat the straight-line model in only 60% of them, which is **a tie**. We say "as fair as the best simple model", never "fairer".
 
 **Every group, 1.00 is fair**
 | Group | Same for all | Simple rule | Straight line | Ours (range) |
 |---|---|---|---|---|
-| Youngest fifth | 1.42 | 1.12 | 1.05 | 1.03 (0.98 to 1.09) |
-| Oldest fifth | 0.70 | 0.87 | 1.05 | 0.96 (0.89 to 1.03) |
-| Most photos | 1.29 | 1.09 | 1.00 | 1.00 (0.94 to 1.08) |
-| Fewest photos | 0.78 | 0.84 | 1.00 | **0.93 (0.86 to 1.00)** |
-| Longest write-ups | 1.06 | 1.05 | 0.97 | 0.98 (0.90 to 1.06) |
+| Youngest fifth | 1.42 | 1.11 | 1.04 | 1.03 (0.98 to 1.09) |
+| Oldest fifth | 0.70 | 0.88 | 1.04 | 0.95 (0.89 to 1.01) |
+| Most photos | 1.29 | 1.09 | 0.99 | 1.00 (0.93 to 1.07) |
+| Fewest photos | 0.78 | 0.84 | 1.01 | 0.95 (0.88 to 1.02) |
+| Longest write-ups | 1.07 | 1.05 | 0.96 | 0.99 (0.90 to 1.06) |
 | Dogs | 0.97 | 1.00 | 1.00 | 1.02 (0.97 to 1.05) |
 | Cats | 1.04 | 1.00 | 0.99 | 0.98 (0.92 to 1.03) |
-| Mixed breed | 0.86 | 0.89 | 0.96 | 0.98 (0.92 to 1.04) |
+| Mixed breed | 0.86 | 0.89 | 0.96 | 0.98 (0.93 to 1.04) |
 | Named breed | 1.11 | 1.09 | 1.03 | 1.01 (0.96 to 1.06) |
-| Neutered | 0.71 | 0.93 | 0.92 | 1.00 (0.94 to 1.06) |
-| General AI calls them easy | 1.50 | 1.27 | 1.00 | 1.02 (0.95 to 1.09) |
-| General AI calls them hard | 0.67 | 0.80 | 1.02 | **0.93 (0.87 to 1.01)** |
+| Neutered | 0.71 | 0.94 | 0.92 | 1.00 (0.93 to 1.06) |
+| General AI says it is easy | 1.49 | 1.27 | 1.00 | 1.02 (0.95 to 1.09) |
+| General AI says it is hard | 0.67 | 0.80 | 1.01 | 0.92 (0.85 to 0.99) |
 
-Our weakest groups are animals with few photos and those the general AI calls hard: about 7% underpaid.
+Our weakest groups are animals a general AI calls hard (8% underpaid), then animals with few photos and the oldest fifth (both 5%). We searched for a better set-up without looking at these groups. It gained under one point in a hundred, so we kept the small model: [what we tried](notebook/search.md).
 
-**Can a clever player cheat it?** We gave an attacker their own model trained on the same data and let them pick only the animals it liked best. 1.00 means no gain.
+**Can a clever player cheat it?** We gave an attacker their own stronger model, trained on the same data, and let them take only the fifth of animals that our points undervalue most. 1.00 means no gain. The last column adds a captain, who counts double.
 
-| Way to set points | Attacker's gain |
-|---|---|
-| General AI's formula | 1.89 (1.79 to 1.99) |
-| Same points for all | 1.87 (1.78 to 1.99) |
-| Age and type | 1.79 (1.69 to 1.90) |
-| Simple rule from the data | 1.51 (1.43 to 1.61) |
-| Straight-line model | 1.43 (1.35 to 1.52) |
-| **Ours** | **1.24 (1.17 to 1.31)** |
+| Way to set points | Attacker's gain | With a captain |
+|---|---|---|
+| General AI's formula | 1.83 (1.74 to 1.94) | 1.93 |
+| Same points for all | 1.83 (1.74 to 1.93) | 1.90 |
+| Age and type | 1.71 (1.63 to 1.82) | 1.80 |
+| Simple rule from the data | 1.50 (1.43 to 1.60) | 1.52 |
+| Straight-line model | 1.42 (1.34 to 1.51) | 1.47 |
+| **Ours** | 1.20 (1.14 to 1.28) | 1.22 |
 
-This is where ours clearly wins. But a player with their own trained model could **still gain about 24%**. With no prizes there is little reason to try.
+This is where ours clearly wins. But a player with their own trained model could **still gain about 20%**. With no prizes there is little reason to try.
+
+**How steady are these numbers?** They come from the public notebook, so anyone can repeat them. The same code on our own computer, with other versions of the same tools, gave a worst group of 6.8% (straight line 8.5%) and a cheater's gain of 24% (straight line 43%). Three other ways of splitting the animals averaged 7.6% and 25%. We quote the notebook, also where our own computer looked better. Both sets are in `results/`.
 
 The easy-versus-overlooked comparison from the first draft is not used as proof, because our own model chose those groups.
+
+## 3. Do choices matter?
+**They change the kind of season you get. They raise your chance of winning only if you know more than our numbers. Doing nothing costs nothing.**
+
+1,000 seasons, six teams, 14 weeks. One team chooses, five never touch anything. A fair share of wins is 16.7%.
+
+| How the player chooses | Points against doing nothing | Wins the league | Weeks with an own animal home | Longest quiet spell |
+|---|---|---|---|---|
+| Does nothing |  | 16% (±2) | 55% | 25 days |
+| At random | 0% (±3) | 17% (±2) | 55% | 25 days |
+| Always the small number | +3% (±3) | 15% (±2) | 68% | 20 days |
+| Always the big number | -8% (±4) | 16% (±2) | 35% | 36 days |
+| Big when behind, small when ahead | -1% (±4) | 18% (±2) | 49% | 28 days |
+| Has their own stronger model | +7% (±3) | 21% (±2) | 57% | 24 days |
+
+- **Someone who knows more than our points** beats random choices by about 7% in points and wins 21% of leagues, against 17%. We stood in for that person with a stronger model.
+- **Going by the number alone doesn't win more leagues.** That is what fair points should do: no number is a free win.
+- **Small numbers** give a livelier season: more homes, shorter waits, and about the same points. **Big numbers** give rare, big days and cost about 8%.
+- **Still quiet:** a typical player has one stretch of about 25 days with no home of their own. Someone in the league has a home on half of all days.
 
 **Not tested:** real players, real rescuers, and whether adoption speeds in the contest data still hold today.

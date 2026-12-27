@@ -16,10 +16,10 @@ A game like this lives or dies on its points. If puppies are easy points, everyo
 
 | Question | Short answer |
 |---|---|
-| Is every kind of animal an equally good pick? | Within about 3% on average, 7% at worst. A simple rule is off by up to 27% |
+| Is every kind of animal an equally good pick? | Within about 3% on average, 8% at worst. A simple rule is off by up to 27% |
 | Do we need anything clever for that? | A straight-line model ties on fairness. Ours is harder to cheat |
-| Can a player with a strong model beat it? | A little: about 24% more points. With the straight-line model it would be 43% |
-| Do a player's choices matter? | Yes, and doing nothing costs nothing |
+| Can a player with a strong model beat it? | A little: about 20% more points. With the straight-line model it would be 42% |
+| Do a player's choices matter? | They change the kind of season. Only knowing more than our numbers wins more often. Doing nothing costs nothing |
 | What does it cost to run? | Nothing per prediction. The model is one small file of decision trees |
 
 Everything printed here is a total. No listing, photo, rescuer or single animal's prediction is shown or saved. Every animal in the app is made up. Data: PetFinder.my, through this contest.''',pic)
@@ -76,7 +76,7 @@ ax.set_yticks(y,G);ax.tick_params(length=0);ax.set_xlabel('Points earned per pla
 md('''**What this shows, good and bad**
 - Simple rules leave easy money lying around. Youngest animals pay well over the odds and the oldest well under.
 - **The straight-line model ties with ours.** On fairness alone, you could use it. We say so in the app's notes and in the write-up.
-- **Our weak spot:** animals with the fewest photos and those the general AI calls hard are paid about 7% too little. Section 5 is our attempt to fix that.''')
+- **Our weak spot:** animals with the fewest photos and those the general AI calls hard are paid 5% and 8% too little. Section 5 is our attempt to fix that.''')
 md('''## 3. Can somebody cheat it?
 Points can be fair on average and still have holes. So we build the cheat: a player who trains **their own stronger model** on every field in the data, including breed, colour and state, and takes only the fifth of animals that our points undervalue most.
 
