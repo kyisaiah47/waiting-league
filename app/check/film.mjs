@@ -1,5 +1,5 @@
 // Films the real app one frame at a time for the demo video, so there is no stutter. Time inside each page is stepped by hand; the server is live.
-// CHROME=... node check/film.mjs URL OUTDIR shot     shots: open  squad  card  list  money  back  wide
+// CHROME=... node check/film.mjs URL OUTDIR shot     shots: open  squad  card  list  money  meet  back  wide
 import {chromium} from 'playwright-core';import {spawn} from 'child_process';import {mkdirSync,writeFileSync} from 'fs';import {apply} from '../src/league.ts'
 const [,,base,out,shot]=process.argv,ws=base.replace('http','ws'),step=1000/60,nap=ms=>new Promise(r=>setTimeout(r,ms));mkdirSync(out,{recursive:true})
 const shim=step=>{const real=requestAnimationFrame.bind(window);let vt=1000,q=[],id=0;const T=new Map;performance.now=()=>vt;const d0=Date.now();Date.now=()=>d0+vt
@@ -9,7 +9,7 @@ const shim=step=>{const real=requestAnimationFrame.bind(window);let vt=1000,q=[]
  window.__step=()=>{vt+=step;for(const [i,[t,f,a]] of [...T])if(t<=vt){T.delete(i);try{f(...a)}catch(e){console.error(e)}}
   const now=q;q=[];for(const [,f] of now)f(vt);for(const a of document.getAnimations()){a.pause();const end=a.effect?.getComputedTiming().endTime??0,t=(a.currentTime||0)+step;if(t>=end)a.finish();else a.currentTime=t}}
  window.__frame=()=>new Promise(r=>real(()=>{window.__step();r()}))}
-const sharp={open:2,back:2,card:3,list:3,money:3}[shot]??1   // Chrome only takes full-size pictures when the whole browser runs at that scale
+const sharp={open:2,back:2,card:3,list:3,money:3,meet:3}[shot]??1   // Chrome only takes full-size pictures when the whole browser runs at that scale
 const b=await chromium.launch({executablePath:process.env.CHROME,args:['--mute-audio','--force-device-scale-factor='+sharp,'--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']}),bad=[]
 // A league where a chosen animal is in the first player's squad.
 class C{constructor(code,key){this.code=code;this.key=key;this.w=new Map}
@@ -39,5 +39,8 @@ if(shot==='money'){const L=await league(),{A,B,R}=await phones(L);for(const n of
   for(const [k,rm] of [[0,25],[2,10],[1,5]]){const c=await new C(L.code,L.keys[k]).open();await c.act({t:'gift',rm});c.s.close()}
   for(const x of [A,B])await x.p.locator('.tabs button',{hasText:'Pot'}).click();await nap(3500);const put=x=>x.p.evaluate(()=>scrollTo(0,[...document.querySelectorAll('.give')].find(e=>e.offsetParent).getBoundingClientRect().top+scrollY-330));await put(A);await put(B);await nap(500)
   await go(A,B);await run(1.8);await tap(B,B.p.locator('.give button:visible',{hasText:'RM10 finishes'}).first());await run(5)}
+if(shot==='meet'){const L=await league('Tompok'),A=await page('a',390,844,3,`${base}/l/${L.code}`,{['key:'+L.code]:L.keys[0]}),R=await page('r',390,844,3,`${base}/r/${L.code}#${L.rescuer}`);await A.p.waitForSelector('.alive',{timeout:120000});await R.p.waitForSelector('.rows li')
+  await A.p.locator('.photo button').nth(L.at).click();await A.p.waitForSelector('dialog[open] .meet');await nap(900);await A.p.evaluate(()=>{const d=document.querySelector('dialog[open]'),m=d.querySelector('.meet h3');let e=m;while(e&&e.scrollHeight<=e.clientHeight+2)e=e.parentElement;(e||d).scrollTop+=m.getBoundingClientRect().top-285});await R.p.evaluate(()=>scrollTo(0,110));await nap(400)
+  await go(A,R);await run(2.4);await tap(A,A.p.locator('.meet button',{hasText:'Meet'}));await run(5.2)}
 if(shot==='wide'){const L=await league(),x=await page('w',1920,1080,1,`${base}/l/${L.code}`,{['key:'+L.code]:L.keys[0]}),R=await page('r',390,844,1,`${base}/r/${L.code}#${L.rescuer}`);await x.p.waitForSelector('.alive',{timeout:120000});await R.p.waitForSelector('.rows li');await R.p.locator('#find').fill('Bruno');await R1(R,'Bruno','home').click();await go(x);await run(1);await yes(R).click();await nap(200);await run(6.5)}
 await Promise.all(cast.map(x=>x.end()));writeFileSync(`${out}/${shot}.json`,JSON.stringify({seconds:n/60,taps},null,1));console.log(shot,'seconds',(n/60).toFixed(2),taps.length,'taps',bad.length?bad:'no page errors');await b.close();process.exit()

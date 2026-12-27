@@ -25,7 +25,7 @@ We looked for what has been shown to make people give, not what sounds nice.
 
 **The nearest real leagues:** [Fantasy Cares](https://www.leaguesafe.com/fantasy-cares) raised $19,180 from 11,642 gifts in 2025, but draws prizes. [Edward's Trust](https://edwardstrust.org.uk/news/event/edwards-trust-charity-fantasy-league/) is free with a suggested £10, and also has a prize. We found no league without fees or prizes that publishes its total. **So nobody can say yet how much a league like ours raises.** The three cases below stay as they were.
 
-The gift never appears before an animal goes home, has a hide button, buys no points and needs no answer.
+We offer the gift after an animal goes home, with a hide button, and it is always on the Pot page. It buys no points and needs no answer.
 
 ## Our three cases, for 1,000 players in one 14-week season
 Gifts only. **Every line marked "assumed" is our guess, to be replaced by real numbers.**

@@ -83,7 +83,7 @@ Our weakest groups are animals a general AI calls hard (8% underpaid), then anim
 
 This is where ours clearly wins. But a player with their own trained model could **still gain about 20%**. With no prizes there is little reason to try.
 
-**How steady are these numbers?** They come from the public notebook, so anyone can repeat them. The same code on our own computer, with other versions of the same tools, gave a worst group of 6.8% (straight line 8.5%) and a cheater's gain of 24% (straight line 43%). Three other ways of splitting the animals averaged 7.6% and 25%. We quote the notebook, also where our own computer looked better. Both sets are in `results/`.
+**How steady are these numbers?** They come from the public notebook, so anyone can repeat them. The same code on our own computer, with other versions of the same tools, gave a worst group of 6.8% (straight line 8.5%) and a cheater's gain of 24% (straight line 43%). Three other ways of splitting the animals averaged 7.6% and 25%, up to 27%. We did not re-split the straight line for cheating. We quote the notebook, also where our own computer looked better. Both sets are in `results/`.
 
 The easy-versus-overlooked comparison from the first draft is not used as proof, because our own model chose those groups.
 
@@ -101,7 +101,7 @@ The easy-versus-overlooked comparison from the first draft is not used as proof,
 | Big when behind, small when ahead | -1% (±4) | 18% (±2) | 49% | 28 days |
 | Has their own stronger model | +7% (±3) | 21% (±2) | 57% | 24 days |
 
-- **Someone who knows more than our points** beats random choices by about 7% in points and wins 21% of leagues, against 17%. We stood in for that person with a stronger model.
+- **Someone who knows more than our points** beats random choices by about 7% in points and wins 21% of leagues, against 17%, a gap that could be chance (each is ±2). We stood in for that person with a stronger model.
 - **Going by the number alone doesn't win more leagues.** That is what fair points should do: no number is a free win.
 - **Small numbers** give a livelier season: more homes, shorter waits, and about the same points. **Big numbers** give rare, big days, cost about 8% and end in last place in 26% of seasons, against 15% for doing nothing.
 - **Still quiet:** a typical player has one stretch of about 25 days with no home of their own. Someone in the league has a home on half of all days.

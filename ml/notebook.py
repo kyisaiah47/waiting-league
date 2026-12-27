@@ -19,7 +19,7 @@ A game like this lives or dies on its points. If puppies are easy points, everyo
 | Is every kind of animal an equally good pick? | Within about 3% on average, 8% at worst. A simple rule is off by up to 27% |
 | Do we need anything clever for that? | A straight-line model ties on fairness. Ours is harder to cheat |
 | Can a player with a strong model beat it? | A little: about 20% more points here, up to 27% with other splits of the data. With the straight-line model it would be 42% |
-| Do a player's choices matter? | They change the kind of season. Only knowing more than our numbers wins more often. Doing nothing costs nothing |
+| Do a player's choices matter? | They change the kind of season. Only knowing more than our numbers seemed to win more often, and that gap could be chance. Doing nothing costs nothing |
 | What does it cost to run? | Nothing per prediction. The model is one small file of decision trees |
 
 Everything printed here is a total. No listing, photo, rescuer or single animal's prediction is shown or saved. Every animal in the app is made up. Data: PetFinder.my, through this contest.''',pic)
@@ -93,7 +93,7 @@ ax.set_yticks(y,[NAMES[k] for k in K]);ax.tick_params(length=0);ax.set_xlim(1,2.
 display(pd.DataFrame([{'Way to set points':NAMES[k],'Cheat with trees':f'{E[k][0]:.2f} ({E[k][1]:.2f} to {E[k][2]:.2f})','Cheat with straight lines':'{:.2f} ({:.2f} to {:.2f})'.format(*E[k+', straight-line cheat'])} for k in K]).style.hide(axis='index'))
 print('With a captain who counts double:',{NAMES[k]:E[k+', with captain'] for k in K})
 ''')
-md('''This is where the trees earn their place over the straight line: ours leaves less for both kinds of cheat. And because players win no money and no prizes, there is little reason to cheat in the first place.''')
+md('''This is where the trees earn their place over the straight line: ours leaves less for both kinds of cheat. Other splits of the data gave ours up to 27%. We did not re-split the straight line, so compare the two only on this split. And because players win no money and no prizes, there is little reason to cheat in the first place.''')
 md('''## 4. Is it a game? Do choices matter?
 Real seasons, replayed. Six teams, eleven animals each, fourteen weeks, with what really happened to each listing. One team makes choices, five never touch anything. A free place refills by itself overnight.
 

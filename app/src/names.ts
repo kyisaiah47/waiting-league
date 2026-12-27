@@ -4,5 +4,5 @@ export const nameNo=(x:unknown,whose:string,max:number)=>(String(x??'').match(/[
 /** Cleans a typed name. Returns '' when it can't be used. */
 export function clean(x:unknown,max=18){
   const s=String(x??'').normalize('NFKC').replace(/[^\p{L}\p{M}\p{N} '’&.!-]/gu,'').replace(/\s+/g,' ').trim().slice(0,max).trim()
-  return s.length<2||ANY.test(s.replace(/[^\p{L}]/gu,''))||WORD.test(s)||/\w\.\w{2,}/.test(s)?'':s
+  return s.length<2||ANY.test(s.replace(/[^\p{L}]/gu,''))||WORD.test(s)||/\w\.\w{2,}/.test(s)||(s.match(/\p{N}/gu)??[]).length>4?'':s   // more than four digits could be a phone number
 }
