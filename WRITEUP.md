@@ -1,7 +1,7 @@
 # The Waiting League: fantasy football for shelter animals
 What if the animal nobody picks was worth more?
 
-**[Watch the video](VIDEO_LINK) · [Play it](LIVE_LINK) · [Notebook](NOTEBOOK_LINK) · [Code](REPO_LINK)**
+**[Watch the video](https://youtu.be/0CdmOB6h9Xs) · [Play it](https://kyisaiah47.dev/hackathons/waiting-league/) · [Notebook](https://www.kaggle.com/code/kyisaiah47/the-waiting-league) · [Code](https://github.com/kyisaiah47/waiting-league)**
 
 You and up to five friends each keep a squad of 11 animals that are waiting for a home. When a rescuer confirms that one has found a family, its player scores. The longer an animal was likely to wait, the more it is worth. So an old dog is nearly as good a pick as a puppy.
 
@@ -21,7 +21,7 @@ A point is one week of waiting, at the pace similar animals found homes. The mod
 
 It asks three plain questions. Will this animal go home in the first week? If not, by day 30? If not, by day 90? Each answer gives its own number, so an animal still waiting on day 8 or day 31 becomes worth more or less from then on. Points stop at 40. Our data stops near 100 days, so bigger numbers assume the same pace. The reasons on a card are exact shares, so they always add up to the number.
 
-![A home on every phone, a card with its reasons, and a vaccination paid for together](CARD_IMAGE)
+![A home on every phone, a card with its reasons, and a vaccination paid for together](https://raw.githubusercontent.com/kyisaiah47/waiting-league/main/media/card.jpg)
 
 ## Are the points fair?
 Fair means every kind of animal earns the same per place in a squad. We checked 12 groups: youngest, oldest, cats, dogs, few photos and so on. Each was scored by a model that never saw it.

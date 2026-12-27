@@ -1,0 +1,183 @@
+1
+00:00:00,450 --> 00:00:03,184
+A rescuer confirms it,
+and Bruno goes home.
+
+2
+00:00:03,184 --> 00:00:05,410
+On every phone, at the same moment.
+
+3
+00:00:05,700 --> 00:00:08,936
+Bruno is eight, and older
+dogs wait longer for a home.
+
+4
+00:00:08,936 --> 00:00:11,931
+So what if the animal nobody
+picks was worth more?
+
+5
+00:00:12,600 --> 00:00:15,656
+This is The Waiting League.
+It's fantasy football,
+
+6
+00:00:15,656 --> 00:00:18,834
+but your squad is eleven
+animals waiting for a home.
+
+7
+00:00:19,100 --> 00:00:22,534
+When one goes home, you score.
+The longer we expect the wait,
+
+8
+00:00:22,534 --> 00:00:23,660
+the more it's worth.
+
+9
+00:00:23,950 --> 00:00:28,615
+How do we know? Our model learned from
+fifteen thousand past PetFinder listings.
+
+10
+00:00:28,800 --> 00:00:32,111
+Bruno is worth twenty-seven.
+Being eight adds ten.
+
+11
+00:00:32,111 --> 00:00:35,819
+Being male takes off three.
+Every reason is on the card.
+
+12
+00:00:36,000 --> 00:00:38,793
+And a brand new listing
+gets its number at once.
+
+13
+00:00:41,000 --> 00:00:45,282
+But is it fair? Pay every animal the
+same, and one group is off by half.
+
+14
+00:00:45,700 --> 00:00:48,439
+A general AI's formula? Off by a quarter.
+
+15
+00:00:48,439 --> 00:00:50,376
+And ours? Just eight percent.
+
+16
+00:00:50,550 --> 00:00:53,346
+Now, a plain straight-line
+model ties us there.
+
+17
+00:00:53,650 --> 00:00:58,728
+So we sent in a cheater. A stronger AI
+that hunts for animals we pay too little.
+
+18
+00:00:58,750 --> 00:01:03,451
+Over ten tries, a cheater gains forty-two
+percent against the straight line.
+
+19
+00:01:03,451 --> 00:01:05,121
+Against ours, twenty-three.
+
+20
+00:01:06,200 --> 00:01:10,121
+And the money? In our plan, a
+sponsor pays one ringgit a point,
+
+21
+00:01:10,121 --> 00:01:13,108
+up to a limit, and the
+shelters split it evenly.
+
+22
+00:01:13,800 --> 00:01:18,331
+Friends can chip in too. Today, the
+sponsor and every payment are made up.
+
+23
+00:01:18,950 --> 00:01:23,227
+And if you've fallen for one? Tap Meet,
+and the shelter sees that someone
+
+24
+00:01:23,227 --> 00:01:25,512
+is asking. It never changes the points.
+
+25
+00:01:26,050 --> 00:01:28,820
+You can also write one
+true line for an animal.
+
+26
+00:01:28,820 --> 00:01:33,180
+The rescuer checks it, friends cheer
+it, and the sponsor adds two ringgit.
+
+27
+00:01:34,100 --> 00:01:37,065
+And for ten ringgit, keep
+your season as an album.
+
+28
+00:01:37,065 --> 00:01:40,149
+Your squad, the reasons,
+and everyone who went home.
+
+29
+00:01:40,350 --> 00:01:44,032
+Nine ninety goes to shelters.
+Evening lights for your pitch,
+
+30
+00:01:44,032 --> 00:01:45,505
+and not one extra point.
+
+31
+00:01:46,300 --> 00:01:48,544
+Sponsor money waits fourteen days.
+
+32
+00:01:48,544 --> 00:01:50,920
+Because sometimes, a dog comes back.
+
+33
+00:01:51,700 --> 00:01:54,246
+Then the points go back,
+and so does the money.
+
+34
+00:01:55,100 --> 00:01:58,253
+And in a real league, only
+the rescuer can mark a home.
+
+35
+00:01:58,900 --> 00:02:03,124
+There's no AI bill, and hosting is
+free for about four thousand players.
+
+36
+00:02:03,320 --> 00:02:05,791
+Friends pay for one vaccination together.
+
+37
+00:02:05,791 --> 00:02:09,226
+Our guess? A thousand players
+fund twenty-eight a season.
+
+38
+00:02:09,300 --> 00:02:14,248
+Next: one real shelter. Because the win
+we want is one more dog going home.
+
+39
+00:02:14,250 --> 00:02:15,544
+So, who would you pick?

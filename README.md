@@ -2,6 +2,8 @@
 
 Fantasy football for shelter animals. You get a squad of 11 who are waiting for a home. When one finds a family, you score. The harder that home is to find, the more it is worth.
 
+**[Play it](https://kyisaiah47.dev/hackathons/waiting-league/) · [Watch the film](https://youtu.be/0CdmOB6h9Xs) · [Notebook](https://www.kaggle.com/code/kyisaiah47/the-waiting-league) · [Write-up](WRITEUP.md)**
+
 Points come from a model trained on 14,993 past PetFinder.my listings. A sponsor pays for each point, up to a limit, and shelters share the pot evenly.
 
 **What is real and what is not:** the points model and its test results are real. The animals, shelters, sponsor and payments in the game are made up. No real money moves.
