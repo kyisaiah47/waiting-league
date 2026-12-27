@@ -81,7 +81,7 @@ Our weakest groups are animals a general AI calls hard (8% underpaid), then anim
 | Straight-line model | 1.42 (1.34 to 1.51) | 1.47 | 1.30 |
 | **Ours** | 1.20 (1.14 to 1.28) | 1.22 | 1.18 |
 
-This is where ours clearly wins. But a player with their own trained model could **still gain about 20%**. With no prizes there is little reason to try.
+This is where ours clearly wins. But a player with their own trained model could **still gain about 23%**. With no prizes there is little reason to try.
 
 **How steady are these numbers?** They come from the public notebook, so anyone can repeat them. The same code on our own computer, with other versions of the same tools, gave a worst group of 6.8% (straight line 8.5%) and a cheater's gain of 24% (straight line 43%). Three other ways of splitting the animals on our computer averaged 7.6% and 25%. We quote the notebook, also where our own computer looked better. Both sets are in `results/`.
 

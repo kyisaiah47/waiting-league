@@ -72,7 +72,7 @@ export function apply(s:State|null,e:Ev):State{
       const p=e.p&&player(s,e.p);if(p){p.points+=e.pts*(e.x2?2:1);p.homes++}
       s.receipts.unshift({id:e.r,kind:'home',a:a.id,p:e.p??undefined,pts:p?e.pts:0,rm:e.rm,full:e.full,...(e.x2&&{x2:true}),day:e.day,...(s.day!==e.day&&{on:s.day})});news({k:'home',a:a.id,p:e.p??undefined,pts:e.pts,rm:e.rm,...(e.x2&&{x2:true})});break}
     case'back':{const a=s.animals[e.a],r=s.receipts.find(r=>r.kind==='home'&&r.a===a.id&&!r.undone)!;r.undone=e.why;const p=r.p&&player(s,r.p);if(p){p.points-=r.pts*(r.x2?2:1);p.homes--}
-      delete a.home;if(e.why==='back'){a.waited=0;a.from=s.day;delete a.meets;delete a.guests}
+      delete a.home;if(e.why==='back'){a.waited+=r.day-a.from;a.from=s.day}   // the weeks already waited and the people who asked to meet it still count
       for(const q of s.players)for(const x of q.slots)if(!x.a&&x.was===a.id){x.was=undefined;if(e.why==='mistake'){x.a=a.id;a.holds.push({p:q.id,from:Math.min(s.day,r.day)});if(r.x2&&!captain(q))q.caps!.push({a:a.id,from:Math.min(s.day,r.day)})}}
       news({k:e.why,a:a.id,p:r.p,pts:r.pts,rm:r.rm,...(r.x2&&{x2:true})});break}
     case'new':s.animals[e.animal.id]=e.animal;if(e.animal.typed)news({k:'new',a:e.animal.id});break

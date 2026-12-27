@@ -16,7 +16,7 @@ Same meaning everywhere: **yellow** is a home, **green** is our model, **grey** 
 
 **Ours:** 88.5 seconds, 1920x1080, bright daylight, real screens recorded from the test site. Voice made on our own computer, music and effects made with Codex Sound, both named in the write-up.
 
-**One question, answered at the end:** what if the animal nobody picks was worth the most?
+**One question, answered at the end:** what if the animal nobody picks was worth more?
 **Carried through every shot:** the yellow door.
 **The one surprise:** the door opens again and the dog comes back. The points and the money go back too. No other entry shows its own bad day.
 **Before:** a dog waits, and nobody is looking. **Break:** friends pick that dog on purpose. **Climb:** are the points fair, can they be cheated? **Turn:** the dog comes back. **Land:** the dog goes home, and stays.
@@ -24,7 +24,7 @@ Same meaning everywhere: **yellow** is a home, **green** is our model, **grey** 
 | Seconds | Picture | Voice |
 |---|---|---|
 | 0-6 | Four phones on a sunny lawn. The rescuer taps once, and the dog trots through the yellow door on every phone | A rescuer taps once, and Bruno goes home. On every phone, at the same moment. |
-| 6-12 | Bruno waits by the door while younger animals go in | Bruno is eight, and older dogs wait longer for a home. So what if the animal nobody picks was worth the most? |
+| 6-12 | Bruno waits by the door while younger animals go in | Bruno is eight, and older dogs wait longer for a home. So what if the animal nobody picks was worth more? |
 | 12-24 | The real app: a league starts, a squad runs on, one goes home | This is The Waiting League. It's fantasy football, but your squad is eleven animals waiting for a home. When one goes home, you score. The longer we expect the wait, the more it's worth. |
 | 24-34 | Bruno's card: each reason comes off and adds up to 27. Then a new listing | Bruno is worth twenty-seven. Being eight adds ten. Being male takes off three. Every reason is on the card. And a brand new listing gets its number at once. |
 | 34-52 | The door frame becomes the chart: 49, 24, 8. The straight line ties. Then 42 against 20 | But is it fair? Pay every animal the same, and one group is off by half. A general AI's formula? Off by a quarter. And ours? Just eight percent. Now, a plain straight-line model ties us there. But a cheater gains forty-two percent against it, and just twenty against ours. |
