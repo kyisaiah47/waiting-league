@@ -21,7 +21,7 @@ A point is one week of waiting, at the pace similar animals found homes. The mod
 
 It asks three plain questions. Will this animal go home in the first week? If not, by day 30? If not, by day 90? Each answer gives its own number, so an animal still waiting on day 8 or day 31 becomes worth more or less from then on. Points stop at 40. Our data stops near 100 days, so bigger numbers assume the same pace. The reasons on a card are exact shares, so they always add up to the number.
 
-![A home on every phone, a card with its reasons, and a vaccination paid for together](https://raw.githubusercontent.com/kyisaiah47/waiting-league/main/media/card.jpg)
+![An animal goes home, a card with its reasons, and the shared pot in test money](https://raw.githubusercontent.com/kyisaiah47/waiting-league/main/media/three.jpg)
 
 ## Are the points fair?
 Fair means every kind of animal earns the same per place in a squad. We checked 12 groups: youngest, oldest, cats, dogs, few photos and so on. Each was scored by a model that never saw it.
