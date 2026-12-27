@@ -118,6 +118,7 @@ export class League extends DurableObject<Env>{
       default:throw Error('We don’t know that button.')
     }
     if(!who.r)throw Error('Only the rescuer’s link can do that.')
+    if(m.t==='home'&&s.receipts.filter(x=>x.kind==='home'&&(x.on??x.day)===s.day).length>=L.HOMES_A_DAY)throw Error('Ten homes in one day is a lot. The next ones can be marked tomorrow.')
     if(m.t==='home')return[L.home(s,String(m.a),m.day,r)]
     if(m.t==='back'){const a=s.animals[String(m.a)];if(!a||a.home===undefined)throw Error('That animal isn’t marked as home.');return[{t:'back',a:a.id,why:m.why==='mistake'?'mistake':'back'}]}
     const typed=Object.values(s.animals).filter(a=>a.typed);if(typed.length>=40)throw Error('This practice league can take 40 new listings.')

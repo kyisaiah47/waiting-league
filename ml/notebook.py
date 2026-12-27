@@ -18,7 +18,7 @@ A game like this lives or dies on its points. If puppies are easy points, everyo
 |---|---|
 | Is every kind of animal an equally good pick? | Within about 3% on average, 8% at worst. A simple rule is off by up to 27% |
 | Do we need anything clever for that? | A straight-line model ties on fairness. Ours is harder to cheat |
-| Can a player with a strong model beat it? | A little: about 20% more points. With the straight-line model it would be 42% |
+| Can a player with a strong model beat it? | A little: about 20% more points here, up to 27% with other splits of the data. With the straight-line model it would be 42% |
 | Do a player's choices matter? | They change the kind of season. Only knowing more than our numbers wins more often. Doing nothing costs nothing |
 | What does it cost to run? | Nothing per prediction. The model is one small file of decision trees |
 
@@ -41,7 +41,7 @@ md('''## 1. What the points mean
 
 The data does not give dates. It gives bands: the first week, days 8 to 30, days 31 to 90, or no home by day 100. So the model learns three separate questions: *of the animals still waiting at the start of this band, how many went home in it?* That also gives the game something natural: an animal that is still waiting on day 8 and day 31 becomes worth a different number.
 
-Eighteen facts from the listing go in. Colour, breed name and state stay out on purpose: a player should be able to read the reasons and nod. Rescuer IDs are used only to keep one rescuer's animals together when testing, never as a clue.''')
+Eighteen facts from the listing go in. Breed name and state stay out on purpose, and the only colour fact is whether the animal is all black: a player should be able to read the reasons and nod. Rescuer IDs are used only to keep one rescuer's animals together when testing, never as a clue.''')
 script('common')
 code('''
 sys.path.insert(0,'ml');import common as C
@@ -76,11 +76,13 @@ ax.set_yticks(y,G);ax.tick_params(length=0);ax.set_xlabel('Points earned per pla
 md('''**What this shows, good and bad**
 - Simple rules leave easy money lying around. Youngest animals pay well over the odds and the oldest well under.
 - **The straight-line model ties with ours.** On fairness alone, you could use it. We say so in the app's notes and in the write-up.
-- **Our weak spot:** animals with the fewest photos and those the general AI calls hard are paid 5% and 8% too little. Section 5 is our attempt to fix that.''')
+- **Our weak spot:** animals the general AI calls hard are paid 8% too little, and the oldest and those with the fewest photos 5%. The straight line gets these three closer to fair (1 to 4% too much). We still use the trees, because of section 3. Section 5 is our attempt to fix that.''')
 md('''## 3. Can somebody cheat it?
 Points can be fair on average and still have holes. So we build the cheat: a player who trains **their own stronger model** on every field in the data, including breed, colour and state, and takes only the fifth of animals that our points undervalue most.
 
-1.00 means the cheat gains nothing over picking at random.''')
+1.00 means the cheat gains nothing over picking at random.
+
+Our model is made of trees, and so is this cheat. To be sure that isn't what decides the result, a **second cheat** uses straight lines instead: every breed, colour and state as its own fact, with curves for age and photos.''')
 script('exploit')
 code('''
 run('ml/exploit.py',T,'/tmp/points.npz','exploit.json',EDGE='/tmp/edge.npz')
@@ -88,9 +90,10 @@ E={k.replace('_',' '):v for k,v in json.load(open('exploit.json')).items()};K=so
 ax.barh(y,[E[k][0]-1 for k in K],left=1,color=[GREEN if k=='ours' else GREY for k in K],height=.62)
 for i,k in enumerate(K):ax.plot(E[k][1:3],[i,i],color=INK,lw=2);ax.text(E[k][2]+.012,i,f'{E[k][0]:.2f}',va='center',weight='bold')
 ax.set_yticks(y,[NAMES[k] for k in K]);ax.tick_params(length=0);ax.set_xlim(1,2.1);ax.set_xlabel('Points a cheat earns for each point of a random player. 1.00 is cheat-proof');ax.set_title('Ours leaves the cheat the least');plt.tight_layout();plt.show()
+display(pd.DataFrame([{'Way to set points':NAMES[k],'Cheat with trees':f'{E[k][0]:.2f} ({E[k][1]:.2f} to {E[k][2]:.2f})','Cheat with straight lines':'{:.2f} ({:.2f} to {:.2f})'.format(*E[k+', straight-line cheat'])} for k in K]).style.hide(axis='index'))
 print('With a captain who counts double:',{NAMES[k]:E[k+', with captain'] for k in K})
 ''')
-md('''This is where the trees earn their place over the straight line. And because players win no money and no prizes, there is little reason to cheat in the first place.''')
+md('''This is where the trees earn their place over the straight line: ours leaves less for both kinds of cheat. And because players win no money and no prizes, there is little reason to cheat in the first place.''')
 md('''## 4. Is it a game? Do choices matter?
 Real seasons, replayed. Six teams, eleven animals each, fourteen weeks, with what really happened to each listing. One team makes choices, five never touch anything. A free place refills by itself overnight.
 
@@ -149,7 +152,7 @@ for i,g in enumerate(o,1):
     ax.barh(i,add[g],left=x,color=YELLOW if add[g]>0 else '#7fb28f');ax.text(max(x,x+add[g])+.2,i,f'{add[g]:+.1f}',va='center',weight='bold');x+=add[g]
 ax.barh(len(o)+1,x,color=GREEN);ax.text(x/2,len(o)+1,f'{x:.1f} points',ha='center',va='center',color='white',weight='bold')
 ax.set_yticks(range(len(o)+2),['A common dog listing',*o,'This animal']);ax.invert_yaxis();ax.tick_params(length=0);ax.set_title('Why he is worth this much in his first week');plt.tight_layout();plt.show()
-print('model.json:',os.path.getsize('model.json')//1024,'KB,',len(M['trees']),'trees')
+print('model.json:',os.path.getsize('model.json')//1000,'KB,',len(M['trees']),'trees')
 ''')
 md('''**Try it with your own animal:** change `tom` and run the cell again. The same file runs inside the app, where you can type in any listing.
 

@@ -3,7 +3,7 @@
 *The first section is our early replay, used to choose the squad size. Section 3 is the newer one, with choices.*
 
 ## 1. How often does a player have something to see?
-**Better, but not solved. With 11 animals instead of 5, a player has an own animal go home in 57 to 65% of weeks. That still leaves about four weeks in ten without one.**
+**Better, but not solved. With 11 animals instead of 5, a player has an own animal go home in 52 to 65% of weeks. That still leaves four to five weeks in ten without one.**
 
 We replayed 14-week seasons with real listings from the contest data. The low number is for players who pick at random, the high one for players who pick the newest animals.
 
@@ -23,23 +23,23 @@ Fifteen is livelier but too many faces for a phone, and players stop knowing the
 | League | Own homes a week | Weeks with an own home | Longest quiet spell | League homes a week | Weeks with a home or a change in points |
 |---|---|---|---|---|---|
 | 4 teams | 0.8 to 1.3 | 53 to 70% | 21 to 28 days | 3.0 to 5.3 | 81 to 95% |
-| **6 teams (core)** | 0.8 to 1.1 | 57 to 65% | 23 to 26 days | 5.0 to 6.8 | 84 to 93% |
+| **6 teams (core, from the notebook)** | 0.8 to 1.2 | 52 to 65% | 22 to 25 days | 4.6 to 7.3 | 83 to 94% |
 | 8 teams | 0.9 to 1.2 | 59 to 67% | 22 to 23 days | 7 to 10 | 85 to 94% |
 
 **What fills the gaps, without a weekly chore**
-- Friends' animals going home: something happens somewhere in a league of six on 51 to 60% of days.
+- Friends' animals going home: something happens somewhere in a league of six on 48 to 62% of days.
 - An animal's points step up on day 8 and day 31, because it has waited longer. This comes from the data.
 - The lead changes 3 to 4 times a season.
 - Doing nothing costs nothing: empty places refill overnight.
 
-**Still dull:** a typical player has one stretch of over three weeks with no home of their own. In a league of six, 7 to 16% of weeks have nothing at all. We don't hide this with made-up events. The app should be a thing you glance at when a message comes, not a game you play every evening.
+**Still dull:** a typical player has one stretch of over three weeks with no home of their own. In a league of six, 6 to 18% of weeks have nothing at all. We don't hide this with made-up events. The app should be a thing you glance at when a message comes, not a game you play every evening.
 
 **Assumed, not known:** the contest data gives adoption speed in bands, not dates. We drew the exact day inside each band, and the listing day, at random.
 
 ## 2. Are the points fair?
 **Yes, clearly fairer than simple rules and a general AI's guess. Against a plain straight-line model it is a tie on this test, but ours is harder to cheat.**
 
-**How we tested.** 14,993 animals from 5,595 rescuers; no rescuer appears in both the learning and the testing part. We looked at 12 groups that our model did *not* choose, such as youngest, oldest, dogs, cats, mixed breed and few photos. Two of the groups were picked by the general AI's own rule. Fair means every group earns the same points per place in a squad: exactly 1.00. Ranges come from drawing whole rescuers again 400 times.
+**How we tested.** 14,993 animals from 5,595 rescuers; no rescuer appears in both the learning and the testing part. We looked at 12 groups that our model did *not* choose, such as youngest, oldest, dogs, cats, mixed breed and few photos. Two of the groups were picked by the general AI's own rule. Fair means every group earns the same points per place in a squad: exactly 1.00. Ranges come from drawing whole rescuers again 400 times. The models are not trained again for each draw. Chance gaps only ever add to "how far off", so a range can sit mostly above its number.
 
 | Way to set points | Worst group is off by | Average group is off by |
 |---|---|---|
@@ -68,7 +68,7 @@ Ours beat all four simple rivals in every one of the 400 redraws. It beat the st
 | General AI says it is easy | 1.49 | 1.27 | 1.00 | 1.02 (0.95 to 1.09) |
 | General AI says it is hard | 0.67 | 0.80 | 1.01 | 0.92 (0.85 to 0.99) |
 
-Our weakest groups are animals a general AI calls hard (8% underpaid), then animals with few photos and the oldest fifth (both 5%). We searched for a better set-up without looking at these groups. It gained under one point in a hundred, so we kept the small model: [what we tried](notebook/search.md).
+Our weakest groups are animals a general AI calls hard (8% underpaid), then animals with few photos and the oldest fifth (both 5%). The straight line pays these three closer to fair: 1.01, 1.01 and 1.04. We still use ours because it is harder to cheat, below. We searched for a better set-up without looking at these groups. It gained under one point in a hundred, so we kept the small model: [what we tried](notebook/search.md).
 
 **Can a clever player cheat it?** We gave an attacker their own stronger model, trained on the same data, and let them take only the fifth of animals that our points undervalue most. 1.00 means no gain. The last column adds a captain, who counts double.
 
@@ -103,7 +103,7 @@ The easy-versus-overlooked comparison from the first draft is not used as proof,
 
 - **Someone who knows more than our points** beats random choices by about 7% in points and wins 21% of leagues, against 17%. We stood in for that person with a stronger model.
 - **Going by the number alone doesn't win more leagues.** That is what fair points should do: no number is a free win.
-- **Small numbers** give a livelier season: more homes, shorter waits, and about the same points. **Big numbers** give rare, big days and cost about 8%.
+- **Small numbers** give a livelier season: more homes, shorter waits, and about the same points. **Big numbers** give rare, big days, cost about 8% and end in last place in 26% of seasons, against 15% for doing nothing.
 - **Still quiet:** a typical player has one stretch of about 25 days with no home of their own. Someone in the league has a home on half of all days.
 
 **Not tested:** real players, real rescuers, and whether adoption speeds in the contest data still hold today.

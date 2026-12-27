@@ -7,7 +7,7 @@ export type Slot={a:string|null,was?:string}
 /** `since`, `dealt` and `extra` are for choosing the opening squad; `caps` says who wore the captain's armband on which days. */
 export type Player={id:string,name:string,bot?:boolean,points:number,homes:number,slots:Slot[],stars:string[],since?:number,dealt?:string[],extra?:string[],way?:Way,caps?:{a:string,from:number,to?:number}[]}
 export type Way='dealt'|'soon'|'long'
-export type Receipt={id:string,kind:'home'|'gift',a?:string,name?:string,p?:string,pts:number,rm:number,full?:number,x2?:boolean,day:number,undone?:'back'|'mistake'}
+export type Receipt={id:string,kind:'home'|'gift',a?:string,name?:string,p?:string,pts:number,rm:number,full?:number,x2?:boolean,day:number,undone?:'back'|'mistake',on?:number}
 export type News={n:number,day:number,k:'home'|'worth'|'back'|'mistake'|'join'|'new'|'gift'|'pick'|'jab',a?:string,p?:string,pts?:number,rm?:number,x2?:boolean}
 export type Sponsor={name:string,perPoint:number,limit:number}
 export type State={code:string,name:string,host:string,solo:boolean,day:number,sponsor:Sponsor,shelters:string[],animals:Record<string,Animal>,players:Player[],receipts:Receipt[],news:News[],n:number}
@@ -31,6 +31,11 @@ export const owner=(s:State,a:string)=>s.players.find(p=>p.slots.some(x=>x.a===a
 /** Whose squad it counted for on a given day. */
 export const holder=(a:Animal,day:number)=>a.holds.find(h=>h.from<=day&&(h.to===undefined||h.to>=day))?.p??null
 export const sponsored=(s:State)=>s.receipts.reduce((t,r)=>t+(r.kind==='home'&&!r.undone?r.rm:0),0)
+/** Sponsor money waits 14 days before a shelter can be paid, in case the animal comes back or the home was never real.
+ *  The wait starts on the day it was marked, so a backdated home can't skip it. */
+export const HOLD=14,HOMES_A_DAY=10
+export const holdLeft=(s:State,r:Receipt)=>Math.max(0,HOLD-(s.day-(r.on??r.day)))
+export const ready=(s:State)=>s.receipts.reduce((t,r)=>t+(r.kind==='home'&&!r.undone&&!holdLeft(s,r)?r.rm:0),0)
 export const gifts=(s:State)=>s.receipts.reduce((t,r)=>t+(r.kind==='gift'?r.rm:0),0)
 export const pot=(s:State)=>sponsored(s)+gifts(s)
 export const table=(s:State)=>[...s.players].sort((a,b)=>b.points-a.points||b.homes-a.homes||a.name.localeCompare(b.name))
@@ -62,7 +67,7 @@ export function apply(s:State|null,e:Ev):State{
     case'day':{const b=s.day++;for(const p of s.players){delete p.dealt;delete p.extra}for(const p of s.players)for(const x of p.slots){const a=x.a&&s.animals[x.a];if(a&&worthOn(a,b)!==worthOn(a,s.day))news({k:'worth',a:a.id,p:p.id,pts:worthOn(a,s.day)})}break}
     case'home':{const a=s.animals[e.a];a.home=e.day;letGo(a.id,e.day);for(const p of s.players){if(captain(p)===a.id)noCap(p,e.day);for(const x of p.slots)if(x.a===a.id){x.a=null;x.was=a.id}p.stars=p.stars.filter(x=>x!==a.id)}
       const p=e.p&&player(s,e.p);if(p){p.points+=e.pts*(e.x2?2:1);p.homes++}
-      s.receipts.unshift({id:e.r,kind:'home',a:a.id,p:e.p??undefined,pts:p?e.pts:0,rm:e.rm,full:e.full,...(e.x2&&{x2:true}),day:e.day});news({k:'home',a:a.id,p:e.p??undefined,pts:e.pts,rm:e.rm,...(e.x2&&{x2:true})});break}
+      s.receipts.unshift({id:e.r,kind:'home',a:a.id,p:e.p??undefined,pts:p?e.pts:0,rm:e.rm,full:e.full,...(e.x2&&{x2:true}),day:e.day,...(s.day!==e.day&&{on:s.day})});news({k:'home',a:a.id,p:e.p??undefined,pts:e.pts,rm:e.rm,...(e.x2&&{x2:true})});break}
     case'back':{const a=s.animals[e.a],r=s.receipts.find(r=>r.kind==='home'&&r.a===a.id&&!r.undone)!;r.undone=e.why;const p=r.p&&player(s,r.p);if(p){p.points-=r.pts*(r.x2?2:1);p.homes--}
       delete a.home;if(e.why==='back'){a.waited=0;a.from=s.day}
       for(const q of s.players)for(const x of q.slots)if(!x.a&&x.was===a.id){x.was=undefined;if(e.why==='mistake'){x.a=a.id;a.holds.push({p:q.id,from:Math.min(s.day,r.day)});if(r.x2&&!captain(q))q.caps!.push({a:a.id,from:Math.min(s.day,r.day)})}}
