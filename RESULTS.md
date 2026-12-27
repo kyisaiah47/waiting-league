@@ -114,6 +114,7 @@ The easy-versus-overlooked comparison from the first draft is not used as proof,
 - **Someone who knows more than our points** beats random choices by about 7% in points and wins 21% of leagues, against 17%, a gap that could be chance (each is ±2). We stood in for that person with a stronger model.
 - **Going by the number alone doesn't win more leagues.** That is what fair points should do: no number is a free win.
 - **Small numbers** give a livelier season: more homes, shorter waits, and about the same points. **Big numbers** give rare, big days, cost about 8% and end in last place in 26% of seasons, against 15% for doing nothing.
+- **Write-up length, plain counts:** of 3,464 listings with under 20 words, 31.9% had no home by day 100. Of 2,721 with 100 or more, 25.2%. This compares different animals, so it does not show that longer text finds homes.
 - **Still quiet:** a typical player has one stretch of about 25 days with no home of their own. Someone in the league has a home on half of all days.
 
 **Not tested:** real players, real rescuers, and whether adoption speeds in the contest data still hold today.

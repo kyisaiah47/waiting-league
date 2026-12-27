@@ -72,7 +72,7 @@ RM10 is about two dollars at the cautious RM5 a dollar used below, near the bott
 Once a week each team can write one true sentence for an animal. The rescuer checks it. If it is right, it goes on the animal's page and the sponsor adds RM2 (our guess) **from the same limit**. So lines never raise the most a sponsor can pay. They let an everyday action reach that limit sooner, and give the rescuer a better write-up for free. No sponsor has agreed to it.
 
 ## Sponsor per point: UNPROVEN
-The idea: a local business pays RM1 a point, up to RM800 a league. In our replays a league of six earns about 760 to 820 points a season, so one sponsored league would bring in **roughly RM760 to RM800**. Four sponsored leagues would beat the whole high case above.
+The idea: a local business pays RM1 a point, up to RM800 a league. In our replays a league of six earns about 760 to 820 points a season, so one sponsored league would bring in **roughly RM760 to RM800**. Four sponsored leagues would beat the whole high case above. The other side of that: 1,000 players make about 167 leagues of six, so sponsoring all of them could cost up to about RM133,000 a season. That is a lot to ask, so we would start with one league.
 
 **For it:** businesses already pay per event.
 - [Cazoo: £1,000 for each Aston Villa league goal, up to £50,000](https://www.cazoo.co.uk/press/cazoo-pledges-up-to-50000-support-for-the-aston-villa-foundation/)
@@ -104,7 +104,7 @@ Assumed use: 12 visits each a month, 3 minutes and 5 actions a visit. Limits and
 | Pages and pictures | any | free, no limit |
 | AI service calls | 0 | none used |
 
-- **Hosting: $0**, with room for about 4,000 players. After that $5 a month, and about $17.50 a month in all at 10,000 players, or **$1.75 per 1,000**.
+- **Hosting: $0**, with room for about 4,000 players. After that $5 a month, and about $17.50 a month in all at 10,000 players, or **$1.75 per 1,000**. The sum: 10,000 players x 12 visits x 1 minute awake x 0.128 GB is 921,600 GB-seconds. The plan includes 400,000. Cloudflare rounds the other 521,600 up to 1 million, at $12.50, and the plan itself is $5.
 - **AI: $0.** The model is 81 KB of decision trees. Points for one animal take about 6 thousandths of a second, inside the game's own server code.
 - The $5 plan for a whole season is about $16. Even at a cautious RM5 a dollar, that is RM80, under a third of the low case.
 - These are calculated from the price list, not measured with 1,000 real people.

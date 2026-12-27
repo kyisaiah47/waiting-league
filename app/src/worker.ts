@@ -35,7 +35,7 @@ export default{
       return json({why:'Please try again.'},503)
     }
     const m=u.pathname.match(/^\/api\/league\/([A-Z]{4})$/)
-    if(m){if(req.headers.get('upgrade')!=='websocket')return json({why:'This address is for the live game.'},426);return get('league:'+m[1]).fetch(req)}
+    if(m)return get('league:'+m[1]).fetch(req)
     const b=u.pathname.match(/^\/api\/album\/([A-Z]{4})\/([a-z0-9]{20})$/)
     if(b){const x=await get('league:'+b[1]).album(b[2]);return x?json(x):json({why:'We can’t find that album. Check the link.'},404)}
     return json({why:'Not found.'},404)
@@ -94,8 +94,9 @@ export class League extends DurableObject<Env>{
   }
   /** A league nobody touches for 60 days is deleted. One with an album in it is kept for a year. */
   async alarm(){for(const w of this.ctx.getWebSockets())w.close(1000,'closed');await this.ctx.storage.deleteAll();this.tables();this.s=null;this.v=0}
-  async fetch(_:Request){
+  async fetch(req:Request){
     if(!this.s)return json({why:'No league has that code.'},404)
+    if(req.headers.get('upgrade')!=='websocket')return json({why:'This address is for the live game.'},426)
     if(this.ctx.getWebSockets().length>=60)return json({why:'This league is full of watchers right now.'},429)
     const [a,b]=Object.values(new WebSocketPair());this.ctx.acceptWebSocket(b);b.serializeAttachment({left:20,at:Date.now()} satisfies Who);return new Response(null,{status:101,webSocket:a})
   }

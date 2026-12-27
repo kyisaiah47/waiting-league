@@ -12,7 +12,7 @@ const {rm:PRICE,fee:FEE}=L.ALBUM,GIVEN=Math.round((PRICE-FEE)*100)/100,money=(x:
 const long=(d:number)=>d<14?many(d,'day'):`${Math.floor(d/7)} weeks`
 const nth=(n:number)=>['1st','2nd','3rd','4th','5th','6th'][n-1]
 const names=(l:string[])=>l.length<3?l.join(' and '):l.slice(0,-1).join(', ')+' and '+l.at(-1)
-const what=(p:Pal)=>`${p.f[4]?'Female':'Male'} ${p.f[0]?(p.f[1]<8?'puppy':'dog'):(p.f[1]<8?'kitten':'cat')}, ${ageText(p.f[1])}`
+const what=(p:Pal)=>`${p.f[4]?'Female':'Male'} ${p.f[0]?(p.f[1]<8?'puppy':'dog'):(p.f[1]<8?'kitten':'cat')}, ${ageText(p.f[1])} when listed`
 const Leaf=({children,k,n}:{children:Kids,k:string,n?:number})=><section class={'leaf '+k}>{children}{n!==undefined&&<footer><span>The Waiting League. Made-up animals, test league.</span><span>{n}</span></footer>}</section>
 function Cover({b}:{b:Book}){
   const all=[...b.first,...b.pages],main=all.find(p=>p.id===b.cover)??all[0],two=b.pages.filter(p=>p.id!==main.id).slice(0,2)
@@ -58,7 +58,7 @@ function Bank({live,close,done}:{live:Live,close:()=>void,done:(key:string)=>voi
   const answer=(yes:boolean)=>run(async()=>{const r=await live.act({t:'pay',order,yes});if(r.declined){setOrder('');setOff(true)}else done(r.album??'')})
   useEffect(()=>{start()},[])
   return <Sheet close={close} label="Test bank"><div class="bank"><p class="stamp">Test bank</p><h2>{off?'Payment declined':`Pay ${money(PRICE)}`}</h2>{off?<p>Nothing was taken. Your team and points are just as they were.</p>:<><p>For your season album. This stands in for the bank app you’d use in a real league. No real money moves.</p><Split/></>}{no&&<p class="no" role="alert">{no}</p>}
-    <div class="row">{off||(no&&!order)?<><button class="big" disabled={b} onClick={start}>Try again</button><button class="plain" onClick={close}>Not now</button></>:<><button class="big" disabled={b||!order} onClick={()=>answer(true)}>Approve</button><button class="plain" disabled={b||!order} onClick={()=>answer(false)}>Decline</button></>}</div></div></Sheet>
+    <div class="row">{no.startsWith('You already have')?<button class="big" onClick={()=>location.reload()}>Open my album</button>:off||(no&&!order)?<><button class="big" disabled={b} onClick={start}>Try again</button><button class="plain" onClick={close}>Not now</button></>:<><button class="big" disabled={b||!order} onClick={()=>answer(true)}>Approve</button><button class="plain" disabled={b||!order} onClick={()=>answer(false)}>Decline</button></>}</div></div></Sheet>
 }
 function Edit({b,live,close}:{b:Book,live:Live,close:()=>void}){
   const all=[...b.pages,...b.also],[a,setA]=useState(b.cover),[words,setWords]=useState(b.words),[busy,no,run]=useBusy()

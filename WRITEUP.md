@@ -3,18 +3,18 @@ What if the animal nobody picks was worth more?
 
 **[Watch the video](VIDEO_LINK) · [Play it](LIVE_LINK) · [Notebook](NOTEBOOK_LINK) · [Code](REPO_LINK)**
 
-You and up to five friends each keep a squad of 11 animals that are waiting for a home. When a rescuer confirms that one has found a family, its player scores. The longer an animal was likely to wait, the more it is worth. So an old dog is as good a pick as a puppy.
+You and up to five friends each keep a squad of 11 animals that are waiting for a home. When a rescuer confirms that one has found a family, its player scores. The longer an animal was likely to wait, the more it is worth. So an old dog is nearly as good a pick as a puppy.
 
 **Real:** the points, their tests, and a live league. **Made up:** the animals, shelters, sponsor and every payment.
 
 ## Why a league
 People already pay attention for months to athletes they will never meet, because a friend picked a different one. Charity leagues raise money that way: £3,400 in [one](https://justgiving.com/fundraising/fplcalm), £720 from 18 people in [another](https://www.justgiving.com/campaign/hfcfpl2526). Ours has no prizes and no entry fee, so we expect less.
 
-No weekly chore. Empty places refill overnight, and in 1,000 replayed seasons doing nothing did as well as choosing at random. Picking a squad, a captain, who steps in, and swaps are all optional.
+No weekly chore. Empty places refill overnight, and in 1,000 replayed seasons doing nothing did as well as choosing at random. Always picking the biggest numbers cost 8% of points. Every choice is optional.
 
 **From liking to meeting.** Every waiting animal's card asks "Could Bruno be yours?" One tap tells the rescuer that somebody wants to meet. It changes no points.
 
-**One true line.** Once a week you can write one sentence for a waiting animal, helped by what is slowing its home. The rescuer checks that it is true. Then it goes on the animal's page, friends can cheer it, and the sponsor adds RM2 (our guess, test money) from the same limit. In our data, animals with short write-ups often waited longer. We have not shown that a line helps.
+**One true line.** Once a week you can write one sentence for a waiting animal, helped by what is slowing its home. The rescuer checks that it is true. Then it goes on the animal's page, friends can cheer it, and the sponsor adds RM2 (our guess, test money) from the same limit. In our data, 32% of animals with under 20 words had no home by day 100, against 25% with 100 or more. That does not prove a line helps.
 
 ## The points
 A point is one week of waiting, at the pace similar animals found homes. The model learned from 14,993 past PetFinder.my listings: age, size, breed, health, photos, write-up, fee. It is small: 220 decision trees in 81 KB, with no AI service.
@@ -42,7 +42,7 @@ Fair means every kind of animal earns the same per place in a squad. We checked 
 **What is still wrong:** animals a general AI calls hard are 8% underpaid. The oldest, and those with few photos, are 5% underpaid. The straight line gets these three closer, 1 to 4% over. We chose ours because cheats hurt every animal.
 
 ## When a dog comes back
-The rescuer confirms in two taps. The points and money go back, and the receipt says why. The dog keeps its weeks of waiting and everyone who asked to meet it. We tested six players and a rescuer at once, with lost connections and double taps.
+The rescuer confirms in two taps. The points and money go back, and the receipt says why. We tested six players and a rescuer at once, with lost connections and double taps.
 
 ## What stops abuse
 **Built today:**
@@ -52,7 +52,7 @@ The rescuer confirms in two taps. The points and money go back, and the receipt 
 - An animal signed today counts from tomorrow (after opening day), so a same-day tip is worth nothing. Receipts show last-minute signings.
 - Leaving out photos can raise an animal's points, in one test from 11 to 16. The even split leaves the shelter only a third of the extra money.
 - Anyone can tap Meet through a shared link, so those taps are shown apart as unchecked. Only league members' requests move an animal up the rescuer's list.
-- Rude words, links and phone numbers are refused. A line is seen only after the rescuer agrees: one a week, paid once for each animal.
+- Most rude words, links and phone numbers are refused. A line is seen only after the rescuer agrees: one a week, paid once for each animal.
 
 **Needed before real money:** in the demo, whoever starts a league also gets the rescuer's link, so judges can try both sides. A real league would give it only to a checked shelter.
 
@@ -65,7 +65,7 @@ The rescuer confirms in two taps. The points and money go back, and the receipt 
 
 In a real launch all pay shelters directly through a payment company, so we never hold money.
 
-People give more when [someone they know asks](https://econweb.ucsd.edu/~jandreon/PhilanthropyAndFundraising/Volume%202/28%20Meer%202011.pdf). So the gift appears after an animal goes home. It buys no points. Small extras that only change a game's look have [raised over $500,000 for charity](https://gamedeveloper.com/design/11-bit-studios-has-raised-over-500k-for-war-child-through-charity-dlc). We found no sales figures for a paid album, so that part is a bet.
+People give more when [someone they know asks](https://econweb.ucsd.edu/~jandreon/PhilanthropyAndFundraising/Volume%202/28%20Meer%202011.pdf). So the gift appears after an animal goes home. Small extras that only change a game's look have [raised over $500,000 for charity](https://gamedeveloper.com/design/11-bit-studios-has-raised-over-500k-for-war-child-through-charity-dlc). We found no sales figures for a paid album, so that part is a bet.
 
 **For 1,000 players over a 14-week season:**
 
@@ -76,7 +76,7 @@ People give more when [someone they know asks](https://econweb.ucsd.edu/~jandreo
 | Separately, albums (1%, 1.9%, 3.5% buy: guesses) | RM99 | RM188 | RM347 |
 | Hosting | $0 | $0 | $0 |
 
-Most inputs are guesses, listed in the repository. **The sponsor, and lines, are unproven and not in this table.** A full league would earn about RM800, but we have asked no business.
+Most inputs are guesses, listed in the repository. **The sponsor, and lines, are unproven and not in this table.** A full league could cost a sponsor RM800, so 1,000 players would need about RM133,000. We have asked no business.
 
 ## What it costs to run
 **Per 1,000 active players a month: $0**, inside Cloudflare's free limits up to about 4,000 players. At 10,000 it is about $17.50 a month, or $1.75 per 1,000. There is no AI bill. This comes from the price list, not real crowds. A person's time is extra.

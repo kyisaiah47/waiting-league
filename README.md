@@ -26,6 +26,7 @@ Try it with friends: start a league, share the code, and open the rescuer's page
 | `app/src/client/` | The game and the rescuer's page |
 | `app/src/album.ts`, `app/src/client/album.tsx` | The season album: its pages, its price and what reaches shelters |
 | `app/check/album.mjs` | Buys, opens and checks an album, and that a wrong key opens nothing |
+| `app/check/lost.mjs` | Wrong links say so, and two payment windows charge once |
 | `app/check/live.mjs` | Six players and a rescuer in one league, checked for the same result on every screen |
 | `app/check/record.mjs` | Films three separate browsers in one league |
 | `ml/` | Training, fairness, cheating, choices and replay checks, and the search for fairer points |

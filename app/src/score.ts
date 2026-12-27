@@ -19,7 +19,7 @@ export const ageText=old
 const GROUPS:{on:number[],say:(f:number[],t:number[])=>string}[]=[
   {on:[1],say:(f,t)=>`${old(f[1])[0].toUpperCase()+old(f[1]).slice(1)}, ${f[1]>t[1]?'older':'younger'} than most`},
   {on:[16,15],say:f=>f[16]===0?'No photo yet':`${f[16]} photo${f[16]===1?'':'s'}${f[15]?' and a video':''}`},
-  {on:[17],say:(f,t)=>!f[17]?'No write-up yet':f[17]>t[17]?`Long write-up, ${f[17]} words`:`Short write-up, ${f[17]} words`},
+  {on:[17],say:(f,t)=>!f[17]?'No write-up yet':f[17]>t[17]?`Long write-up, ${f[17]} words`:`Short write-up, ${f[17]} word${f[17]===1?'':'s'}`},
   {on:[2,3],say:f=>f[2]||f[3]?'Mixed breed':f[0]?'One named breed':'Common house cat'},
   {on:[4,5],say:f=>f[5]?'Boys and girls together':f[4]?'Female':'Male'},
   {on:[6],say:()=>'All-black coat'},

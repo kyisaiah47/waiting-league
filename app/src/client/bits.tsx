@@ -43,12 +43,12 @@ export function Reasons({f,stage,name,what}:{f:number[],stage:number,name:string
   return <div class="reasons">
     <p class="pace">{w.total===1?<>{pack[0].toUpperCase()+pack.slice(1)} like {name} find homes quickly {when}, about one a week for each one waiting.</>:<>With {w.total} {pack} like {name} waiting, about one goes home each week {when}.</>} So {name} is worth <b>{many(w.total,'point')}</b>.</p>
     <ol class="sum"><li><span>A typical {what}</span><b>{w.start}</b></li>{top.map(p=><li key={p.text}><span>{p.text}</span><b class={p.add>0?'up':'down'}>{p.add>0?'+':'−'}{Math.abs(p.add)}</b></li>)}{rest!==0&&<li><span>Smaller things together</span><b>{rest>0?'+':'−'}{Math.abs(rest)}</b></li>}<li class="total"><span>{name[0].toUpperCase()+name.slice(1)}</span><Tag n={w.total}/></li></ol>
-    <p class="fine">A plus means that homes took longer to find for animals like this. Learned from 14,993 past listings on PetFinder.my. It shows what happened before, not what an animal deserves.</p>
+    <p class="fine">A plus means that homes took longer to find for animals like this. Each amount depends on the whole animal, so one fact can add here and take off for another. Learned from 14,993 past listings on PetFinder.my. It shows what happened before, not what an animal deserves.</p>
   </div>
 }
 export function AnimalTop({a,day,s}:{a:Animal,day:number,s:State}){
   const o=owner(s,a.id)
-  return <header class="who"><Sprite a={a}/><div><h2>{a.name}</h2><p>{facts(a)}</p><p>{a.home!==undefined?`Went home on day ${a.home}`:waitText(waitedDays(a,day))} at {s.shelters[a.shelter]}</p>{o&&<p class="fine">{captain(o)===a.id?'Captain of':'In'} {o.name}’s squad</p>}</div></header>
+  return <header class="who"><Sprite a={a}/><div><h2>{a.name}</h2><p>{facts(a)} when listed</p><p>{a.home!==undefined?`Went home on day ${a.home}`:waitText(waitedDays(a,day))} at {s.shelters[a.shelter]}</p>{o&&<p class="fine">{captain(o)===a.id?'Captain of':'In'} {o.name}’s squad</p>}</div></header>
 }
 export const Line=({n,s,me,open}:{n:State['news'][number],s:State,me:string|null,open:(id:string)=>void})=>{
   const a=n.a?s.animals[n.a]:null,p=n.p?player(s,n.p):null,mine=!!n.p&&n.p===me,team=mine?'your squad':p?.name
