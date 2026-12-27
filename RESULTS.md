@@ -70,16 +70,16 @@ Ours beat all four simple rivals in every one of the 400 redraws. It beat the st
 
 Our weakest groups are animals a general AI calls hard (8% underpaid), then animals with few photos and the oldest fifth (both 5%). The straight line pays these three closer to fair: 1.01, 1.01 and 1.04. We still use ours because it is harder to cheat, below. We searched for a better set-up without looking at these groups. It gained under one point in a hundred, so we kept the small model: [what we tried](notebook/search.md).
 
-**Can a clever player cheat it?** We gave an attacker their own stronger model, trained on the same data, and let them take only the fifth of animals that our points undervalue most. 1.00 means no gain. The last column adds a captain, who counts double.
+**Can a clever player cheat it?** We gave an attacker their own stronger model, trained on the same data, and let them take only the fifth of animals that our points undervalue most. 1.00 means no gain. The captain counts double. The second attacker's model is built from straight lines instead of trees.
 
-| Way to set points | Attacker's gain | With a captain |
-|---|---|---|
-| General AI's formula | 1.83 (1.74 to 1.94) | 1.93 |
-| Same points for all | 1.83 (1.74 to 1.93) | 1.90 |
-| Age and type | 1.71 (1.63 to 1.82) | 1.80 |
-| Simple rule from the data | 1.50 (1.43 to 1.60) | 1.52 |
-| Straight-line model | 1.42 (1.34 to 1.51) | 1.47 |
-| **Ours** | 1.20 (1.14 to 1.28) | 1.22 |
+| Way to set points | Attacker's gain | With a captain | A second attacker |
+|---|---|---|---|
+| General AI's formula | 1.83 (1.74 to 1.94) | 1.93 | 1.80 |
+| Same points for all | 1.83 (1.74 to 1.93) | 1.90 | 1.81 |
+| Age and type | 1.71 (1.63 to 1.82) | 1.80 | 1.70 |
+| Simple rule from the data | 1.50 (1.43 to 1.60) | 1.52 | 1.49 |
+| Straight-line model | 1.42 (1.34 to 1.51) | 1.47 | 1.30 |
+| **Ours** | 1.20 (1.14 to 1.28) | 1.22 | 1.18 |
 
 This is where ours clearly wins. But a player with their own trained model could **still gain about 20%**. With no prizes there is little reason to try.
 

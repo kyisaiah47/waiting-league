@@ -24,10 +24,10 @@ function Offer({s,a,soon,take,busy}:{s:State,a:Animal,soon:boolean,take:()=>void
 }
 /** One small, finished thing the whole league can pay for together. */
 export function Give({s,me,live,a}:{s:State,me:string,live:Live,a?:Animal}){
-  const [b,no,run]=useBusy(),in_=L.toJab(s),left=L.JAB-in_;let sum=0;const who:string[]=[]
+  const [b,no,run]=useBusy(),in_=L.toJab(s),left=L.JAB-in_,done=in_?0:L.jabs(s);let sum=0;const who:string[]=[]
   for(const r of s.receipts){if(r.kind!=='gift')continue;if(sum>=in_)break;sum+=r.rm;const n=r.p===me?'you':L.player(s,r.p!)!.name;if(!who.includes(n))who.push(n)}
   const sums=[...new Set([5,10,25].filter(x=>x<left).concat(left<=25?left:[]))].sort((x,y)=>x-y).slice(-3)
-  return <div class="give"><div class="givetop"><Jab part={in_/L.JAB}/><p><b>{rm(L.JAB)} pays for one vaccination</b><small>{in_?`${rm(in_)} so far, from ${names(who)}. ${rm(left)} to go.`:L.jabs(s)?`Your league has paid for ${L.jabs(s)} already.`:'Any animal still waiting could be next.'}</small></p></div>
+  return <div class="give"><div class="givetop"><Jab part={done?1:in_/L.JAB}/><p><b>{done?(done===1?'Vaccination paid for':`${done} vaccinations paid for`):`${rm(L.JAB)} pays for one vaccination`}</b><small>{in_?`${rm(in_)} so far, from ${names(who)}. ${rm(left)} to go.`:done?`Together. ${rm(L.JAB)} more pays for the next one.`:'Any animal still waiting could be next.'}</small></p></div>
     <div class="row">{sums.map(x=><button key={x} class="plain" disabled={b} onClick={()=>run(()=>live.act({t:'gift',rm:x,...(a&&{a:a.id})}))}>{x===left?`${rm(x)} finishes it`:rm(x)}</button>)}</div>{no&&<p class="no" role="alert">{no}</p>}<p class="fine">Only if you want to. It buys no points. Test payment, no real money.</p></div>
 }
 const Jab=({part}:{part:number})=><svg class="jab" viewBox="0 0 92 34" aria-hidden="true"><path d="M3 9v16M3 17h11M70 17h19" stroke="#12402F" stroke-width="4" stroke-linecap="round" fill="none"/><rect x="14" y="6" width="56" height="22" rx="5" fill="#fff"/><rect class="fill" x="14" y="6" width={56*part} height="22" rx="5" fill="#FFC72E"/><path d="M28 6v7M42 6v7M56 6v7" stroke="#12402F" stroke-width="2.4"/><rect x="14" y="6" width="56" height="22" rx="5" fill="none" stroke="#12402F" stroke-width="4"/></svg>

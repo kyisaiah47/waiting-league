@@ -35,7 +35,7 @@ Fair means every kind of animal earns the same per place in a squad. We checked 
 
 **On fairness, ours ties with a plain straight-line model.** It was better in only 60% of 400 redraws. We say as fair as the best simple model, not fairer.
 
-**Ours is harder to cheat.** We gave an attacker their own stronger model, trained on the same data, and let them take only the animals ours underpays. They gained 20%, against 42% with the straight line. Splitting the animals differently gave ours up to 27%. A second attacker, built from straight lines instead of trees, gained SECOND_OURS against SECOND_LINE.
+**Ours is harder to cheat.** We gave an attacker their own stronger model, trained on the same data, and let them take only the animals ours underpays. They gained 20%, against 42% with the straight line. Splitting the animals differently gave ours up to 27%. A second attacker, built from straight lines instead of trees, gained 18% against 30%.
 
 **What is still wrong:** animals a general AI calls hard are 8% underpaid. The oldest, and those with few photos, are 5% underpaid. The straight line gets these three closer, 1 to 4% over. We still chose ours, because an open door for cheats hurts every animal in the league. We searched for a fix without looking at the test groups. The best one closed under one point of that gap and needed five models, so we kept the small one.
 
