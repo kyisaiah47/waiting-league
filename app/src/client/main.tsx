@@ -10,15 +10,16 @@ import {AlbumCard,MyAlbum,SharedAlbum} from './album.tsx'
 import {Lines,Say} from './words.tsx'
 import {Rescuer} from './rescuer.tsx'
 type Tab='squad'|'waiting'|'league'|'pot'
-export const go=(p:string)=>{history.pushState(null,'',p);dispatchEvent(new PopStateEvent('popstate'));scrollTo(0,0)}
-const useRoute=()=>{const [r,set]=useState(location.pathname);useEffect(()=>{const f=()=>set(location.pathname);addEventListener('popstate',f);return()=>removeEventListener('popstate',f)},[]);return r}
+export const go=(p:string)=>{history.pushState(null,'',BASE+p);dispatchEvent(new PopStateEvent('popstate'));scrollTo(0,0)}
+const here=()=>location.pathname.slice(BASE.length)||'/'
+const useRoute=()=>{const [r,set]=useState(here);useEffect(()=>{const f=()=>set(here());addEventListener('popstate',f);return()=>removeEventListener('popstate',f)},[]);return r}
 const Made=()=><p class="made">Practice league. The animals, shelters and sponsor are made up, and no real money moves.</p>
 
 function Start(){
   const [name,setName]=useState(keep.get('name')??''),[code,setCode]=useState(''),[mode,setMode]=useState<'new'|'code'>('new'),[busy,no,run,say]=useBusy()
-  const make=(solo:boolean)=>run(async()=>{const r=await fetch('/api/league',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,solo})}),j=await r.json() as any;if(!r.ok)throw Error(j.why);keep.set('name',name);keep.set('key:'+j.code,j.token);keep.set('rescuer:'+j.code,j.rescuer);go('/l/'+j.code)})
+  const make=(solo:boolean)=>run(async()=>{const r=await fetch(BASE+'/api/league',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,solo})}),j=await r.json() as any;if(!r.ok)throw Error(j.why);keep.set('name',name);keep.set('key:'+j.code,j.token);keep.set('rescuer:'+j.code,j.rescuer);go('/l/'+j.code)})
   const last=keep.get('last')
-  return <main class="start"><div class="start-art" aria-hidden="true"><picture><source srcset="/art/start-tall.webp" media="(min-width:940px)"/><img src="/art/start.webp" alt=""/></picture></div>
+  return <main class="start"><div class="start-art" aria-hidden="true"><picture><source srcset={BASE+"/art/start-tall.webp"} media="(min-width:940px)"/><img src={BASE+"/art/start.webp"} alt=""/></picture></div>
     <section class="start-card"><h1>The Waiting League</h1><p class="lead">Fantasy football for shelter animals. You get a squad of 11 who are waiting for a home. When one finds a family, you score. The harder it is to find that home, the bigger the score.</p>
     {mode==='new'?<form onSubmit={e=>{e.preventDefault();make(true)}}><label for="team">Your team name</label><input id="team" value={name} onInput={e=>setName(e.currentTarget.value)} maxLength={18} required minLength={2} autocomplete="off" placeholder="Sunday Strays"/>{no&&<p class="no" role="alert">{no}</p>}
       <div class="row"><button class="big" disabled={busy}>Play now</button><button type="button" class="plain" disabled={busy} onClick={()=>{if(name.trim().length<2)return say('Give your team a name first.');make(false)}}>Start a league with friends</button></div>
@@ -41,13 +42,13 @@ function Board({s,me,pick,open}:{s:State,me:string|null,pick?:(a:Animal)=>void,o
 function Waiting({s,me,open}:{s:State,me:string|null,open:(id:string)=>void}){return <section class="paper"><h2>Waiting for a home</h2><p class="lead2">These animals aren’t in anyone’s squad. Tap one to see what a home is worth, or to star it. Starred animals step in when you have a free place.</p><Board s={s} me={me} open={open}/></section>}
 function Table({s,me,open}:{s:State,me:string|null,open:(id:string)=>void}){return <ol class="table">{L.table(s).map(p=><li key={p.id} class={p.id===me?'me':''}><button onClick={()=>open(p.id)}><span class="pos">{L.place(s,p.id)}</span><span class="team"><b>{p.name}</b><small>{p.homes?many(p.homes,'animal')+' home':'No homes found yet'}{p.bot?' (computer team)':''}</small></span><span class="pts">{p.points}</span></button></li>)}</ol>}
 function League({s,me,live,open,team,busy,wide}:{s:State,me:string|null,live:Live,open:(id:string)=>void,team:(id:string)=>void,busy:boolean,wide:boolean}){
-  const [b,no,run]=useBusy(),[copied,setCopied]=useState(''),link=location.origin+'/l/'+s.code,resc=keep.get('rescuer:'+s.code),[some,more]=useSome(),copy=(t:string,k:string)=>navigator.clipboard.writeText(t).then(()=>{setCopied(k);setTimeout(()=>setCopied(''),1800)}).catch(()=>setCopied(''))
+  const [b,no,run]=useBusy(),[copied,setCopied]=useState(''),link=location.origin+BASE+'/l/'+s.code,resc=keep.get('rescuer:'+s.code),[some,more]=useSome(),copy=(t:string,k:string)=>navigator.clipboard.writeText(t).then(()=>{setCopied(k);setTimeout(()=>setCopied(''),1800)}).catch(()=>setCopied(''))
   return <section class="paper"><h2>{s.name}</h2><Table s={s} me={me} open={team}/>
     {me&&(!wide||!L.over(s))&&<AlbumCard s={s} me={me} open={()=>go('/a/'+s.code)}/>}
     <Lines s={s} me={me} live={live} open={open}/>
     {!s.solo&&s.players.length<L.MAX_TEAMS&&<div class="invite"><p>Friends join with this code</p><strong>{s.code}</strong><button class="plain" onClick={()=>copy(link,'l')}>{copied==='l'?'Copied':'Copy the link'}</button></div>}
     {me===s.host&&!wide&&<div class="clock"><h3>Practice clock</h3>{L.over(s)?<p>The season is over. {many(s.receipts.filter(r=>r.kind==='home'&&!r.undone).length,'animal')} went home.</p>:<><p>In a real league, homes come from rescuers. Here you can move time forward and see who finds a home.</p><div class="row"><button class="big" disabled={b||busy} onClick={()=>run(()=>live.act({t:'clock',days:1}))}>Next day</button>{busy?<button class="plain" onClick={()=>live.skip()}>Skip ahead</button>:<button class="plain" disabled={b} onClick={()=>run(()=>live.act({t:'clock',days:7}))}>Play a week</button>}</div></>}{no&&<p class="no" role="alert">{no}</p>}</div>}
-    {resc&&<div class="clock"><h3>The rescuer’s page</h3><p>A rescuer has their own page. That’s where an animal gets marked as home. Open it on another phone and watch every screen change.</p><div class="row"><a class="plain" href={`/r/${s.code}#${resc}`} target="_blank" rel="noopener">Open it</a><button class="plain" onClick={()=>copy(location.origin+`/r/${s.code}#${resc}`,'r')}>{copied==='r'?'Copied':'Copy the link'}</button></div></div>}
+    {resc&&<div class="clock"><h3>The rescuer’s page</h3><p>A rescuer has their own page. That’s where an animal gets marked as home. Open it on another phone and watch every screen change.</p><div class="row"><a class="plain" href={`${BASE}/r/${s.code}#${resc}`} target="_blank" rel="noopener">Open it</a><button class="plain" onClick={()=>copy(location.origin+`${BASE}/r/${s.code}#${resc}`,'r')}>{copied==='r'?'Copied':'Copy the link'}</button></div></div>}
     {(!wide||s.news.length>3||!s.news.length)&&<><h3>Everything so far</h3><ul class="feed">{s.news.slice(0,some).map(n=><Line key={n.n} n={n} s={s} me={me} open={open}/>)}</ul>{more(s.news.length)}{!s.news.length&&<p class="empty">Nothing yet. The first home will show up here.</p>}</>}</section>
 }
 /** Everybody can see when a home was marked right after the animal was signed. */
@@ -105,7 +106,7 @@ function Game({code}:{code:string}){
 }
 /** The way from liking an animal in the game to meeting it. Only the rescuer sees how many people asked. A visitor without a team is shown there as unchecked. */
 function Meet({s,a,me,live}:{s:State,a:Animal,me:string|null,live:Live}){
-  const [b,no,run]=useBusy(),mark='meet:'+s.code+a.id+a.from,[on,setOn]=useState(!!(me?a.meets?.includes(me):keep.get(mark))),[sent,setSent]=useState(''),url=`${location.origin}/l/${s.code}#${a.id}`
+  const [b,no,run]=useBusy(),mark='meet:'+s.code+a.id+a.from,[on,setOn]=useState(!!(me?a.meets?.includes(me):keep.get(mark))),[sent,setSent]=useState(''),url=`${location.origin}${BASE}/l/${s.code}#${a.id}`
   const guest=()=>{let g=keep.get('guest');if(!g)keep.set('guest',g=crypto.randomUUID());return g}
   const share=async()=>{try{if(navigator.share)await navigator.share({title:a.name,text:`${a.name} is waiting for a home.`,url});else{await navigator.clipboard.writeText(url);setSent('Link copied')}}catch{}}
   return <div class="meet"><h3>Could {a.name} be yours?</h3>{on?<p class="yes" role="status">{s.shelters[a.shelter]} can see that someone wants to meet {a.name}. In a real league, this also opens {a.name}’s own listing.</p>:<p>Tell the shelter you’d like to meet, or pass {a.name} on to a friend.</p>}{no&&<p class="no" role="alert">{no}</p>}

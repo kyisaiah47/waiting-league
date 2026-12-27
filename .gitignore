@@ -12,3 +12,4 @@ art/astra-motion/joints.json
 art/astra-motion/*.webp
 art/astra-motion/sprites/
 art/**/log.txt
+app/dist/

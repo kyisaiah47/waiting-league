@@ -22,11 +22,11 @@ type Who={p?:string,r?:boolean,met?:number,left:number,at:number}
 
 export default{
   async fetch(req:Request,env:Env):Promise<Response>{
-    const u=new URL(req.url),from=req.headers.get('origin')
-    if(!u.pathname.startsWith('/api/'))return env.ASSETS.fetch(req)
+    const u=new URL(req.url),from=req.headers.get('origin'),path=u.pathname.replace(/^\/hackathons\/waiting-league(?=\/)/,'')
+    if(!path.startsWith('/api/'))return env.ASSETS.fetch(req)
     if(from&&new URL(from).host!==u.host)return json({why:'Please open the game on its own page.'},403)
     const get=(name:string)=>env.LEAGUE.get(env.LEAGUE.idFromName(name)) as DurableObjectStub<League>
-    if(req.method==='POST'&&u.pathname==='/api/league'){
+    if(req.method==='POST'&&path==='/api/league'){
       const text=await req.text();if(text.length>500)return json({why:'That is too long.'},413)
       let b:any;try{b=JSON.parse(text)}catch{return json({why:'We couldn’t read that.'},400)}
       const name=clean(b?.name);if(!name)return json({why:nameNo(b?.name,'your team',18)},400)
@@ -34,9 +34,9 @@ export default{
       for(let i=0;i<8;i++){const code=Array.from({length:4},()=>LETTERS[Math.floor(rnd()*LETTERS.length)]).join('');const made=await get('league:'+code).create(code,name,!!b.solo);if(made)return json({code,...made})}
       return json({why:'Please try again.'},503)
     }
-    const m=u.pathname.match(/^\/api\/league\/([A-Z]{4})$/)
+    const m=path.match(/^\/api\/league\/([A-Z]{4})$/)
     if(m)return get('league:'+m[1]).fetch(req)
-    const b=u.pathname.match(/^\/api\/album\/([A-Z]{4})\/([a-z0-9]{20})$/)
+    const b=path.match(/^\/api\/album\/([A-Z]{4})\/([a-z0-9]{20})$/)
     if(b){const x=await get('league:'+b[1]).album(b[2]);return x?json(x):json({why:'We can’t find that album. Check the link.'},404)}
     return json({why:'Not found.'},404)
   }
@@ -53,7 +53,7 @@ export class League extends DurableObject<Env>{
     })
   }
   tables(){const q=this.ctx.storage.sql;q.exec('create table if not exists events(v integer primary key,e text not null,at integer not null);create table if not exists done(id text primary key);create table if not exists keys(hash text primary key,who text not null);create table if not exists snap(one integer primary key,v integer,s text);create table if not exists knocks(at integer);create table if not exists orders(id text primary key,p text not null,rm integer not null,state text not null,at integer not null);create table if not exists albums(k text primary key,p text not null)')}
-  /** At most 20 new leagues an hour from one address. */
+  /** At most 20 new leagues an hour from one address, or the number in wrangler.jsonc. */
   knock(){const q=this.ctx.storage.sql,t=Date.now();q.exec('delete from knocks where at<?',t-36e5);if(q.exec<{n:number}>('select count(*) n from knocks').one().n>=+(this.env.LEAGUES_PER_HOUR??20))return false;q.exec('insert into knocks values(?)',t);this.ctx.storage.setAlarm(t+72e5);return true}
   async create(code:string,name:string,solo:boolean){
     if(this.s)return null

@@ -16,7 +16,7 @@ const what=(p:Pal)=>`${p.f[4]?'Female':'Male'} ${p.f[0]?(p.f[1]<8?'puppy':'dog')
 const Leaf=({children,k,n}:{children:Kids,k:string,n?:number})=><section class={'leaf '+k}>{children}{n!==undefined&&<footer><span>The Waiting League. Made-up animals, test league.</span><span>{n}</span></footer>}</section>
 function Cover({b}:{b:Book}){
   const all=[...b.first,...b.pages],main=all.find(p=>p.id===b.cover)??all[0],two=b.pages.filter(p=>p.id!==main.id).slice(0,2)
-  return <Leaf k="cover"><img class="bg" src="/art/album/cover.webp" alt=""/><header><p>{b.league}</p><h1>{b.team}</h1><p>{b.over?'One season, 14 weeks':`Season so far, day ${b.day}`}</p></header><div class="trio">{two[0]&&<Sprite a={two[0]}/>}<Sprite a={main}/>{two[1]&&<Sprite a={two[1]}/>}</div>{b.words&&<p class="words">{b.words}</p>}</Leaf>
+  return <Leaf k="cover"><img class="bg" src={BASE+"/art/album/cover.webp"} alt=""/><header><p>{b.league}</p><h1>{b.team}</h1><p>{b.over?'One season, 14 weeks':`Season so far, day ${b.day}`}</p></header><div class="trio">{two[0]&&<Sprite a={two[0]}/>}<Sprite a={main}/>{two[1]&&<Sprite a={two[1]}/>}</div>{b.words&&<p class="words">{b.words}</p>}</Leaf>
 }
 const Weeks=({b}:{b:Book})=><><h3>Week by week</h3><ol class="weeks">{b.weeks.map(w=><li key={w.w}><small>Week {w.w}</small>{w.pals.length?<><span class="faces">{w.pals.map(p=><Face key={p.id} a={p}/>)}</span><b>{names(w.pals.map(p=>p.name))}</b></>:<i>quiet</i>}</li>)}</ol></>
 function Story({b,n}:{b:Book,n:number}){
@@ -28,7 +28,7 @@ function Story({b,n}:{b:Book,n:number}){
 }
 function Animal({p,b,n}:{p:Page,b:Book,n:number}){
   const w=useMemo(()=>why(p.f,p.stage),[p.id,p.stage]),top=w.parts.slice(0,p.line?2:3),rest=w.total-w.start-top.reduce((t,x)=>t+x.add,0),home=p.home!==undefined
-  return <Leaf k="pal" n={n}><div class={'scene'+(p.line?' short':'')}><img class="bg" src={`/art/album/${home?'home':'wait'}${p.scene+1}.webp`} alt="" loading="lazy"/><Sprite a={p}/></div>
+  return <Leaf k="pal" n={n}><div class={'scene'+(p.line?' short':'')}><img class="bg" src={`${BASE}/art/album/${home?'home':'wait'}${p.scene+1}.webp`} alt="" loading="lazy"/><Sprite a={p}/></div>
     <div class="tell"><div class="name"><div><h2>{p.name}</h2><p>{what(p)}</p></div><Tag n={p.worth}/></div>
     <p class="fate">{home?<><b>Went home on day {p.home}</b> after waiting {long(p.days)}.</>:<><b>Still waiting</b>, {long(p.days)} so far.</>} {p.held>0&&`${many(p.held,'day')} in this squad.`}{p.pts>0&&` ${many(p.pts,'point')}${p.x2?', doubled as captain':''}.`}{p.back>0&&` Came back once, and waited again.`}</p>
     {p.line&&<><blockquote>{p.line.text}</blockquote><small class="by1">{p.line.by} wrote this</small></>}
@@ -44,7 +44,7 @@ function End({b,n}:{b:Book,n:number}){
 }
 /** The book. `free` shows only the pages everyone can read before paying. */
 function Pages({b,free}:{b:Book,free?:boolean}){let n=1;return <div class="book"><Cover b={b}/><Story b={b} n={++n}/>{b.weeks.length>6&&<Leaf k="story roomy" n={++n}><Weeks b={b}/></Leaf>}{(free?b.pages.slice(0,1):b.pages).map(p=><Animal key={p.id} p={p} b={b} n={++n}/>)}{!free&&<>{b.also.length>0&&<Also b={b} n={++n}/>}<End b={b} n={++n}/></>}</div>}
-const back=(code:string)=>{history.pushState(null,'','/l/'+code);dispatchEvent(new PopStateEvent('popstate'));scrollTo(0,0)}
+const back=(code:string)=>{history.pushState(null,'',BASE+'/l/'+code);dispatchEvent(new PopStateEvent('popstate'));scrollTo(0,0)}
 function Offer({b,buy}:{b:Book,buy:()=>void}){
   const rest=b.pages.length-1+(b.also.length?1:0)+1
   return <section class="paper offer-album"><h2>Keep the whole album</h2><p>{many(rest,'more page')} today{b.over?'':`, and it keeps filling up until day ${L.SEASON}`}. Every animal gets its own page. You can choose the cover, share it with a link, and print it.</p>{!b.over&&<p>It also hangs evening lights over your pitch, starting now. They’re only for looks.</p>}<Split/>
@@ -72,20 +72,20 @@ export function MyAlbum({code}:{code:string}){
   useEffect(()=>{if(!note)return;const t=setTimeout(()=>say(''),6000);return()=>clearTimeout(t)},[note])
   if(v?.gone||(s&&!me))return <main class="lost"><section class="paper"><h2>Season album</h2><p>{v!.gone||'This album belongs to a team. Open it on the phone that team plays on.'}</p><button class="big" onClick={()=>back(code)}>Go to the league</button></section></main>
   if(!live||!b)return <main class="lost"><p class="loading">Turning to your page…</p></main>
-  const url=()=>`${location.origin}/a/${code}/${live.v.album}`,share=async()=>{if(navigator.share)try{return await navigator.share({title:`${b!.team}, a season album`,url:url()})}catch(e){if((e as Error).name==='AbortError')return}try{await navigator.clipboard.writeText(url());say('Link copied. Anyone with it can read the album.')}catch{say('Copy this link: '+url())}}
+  const url=()=>`${location.origin}${BASE}/a/${code}/${live.v.album}`,share=async()=>{if(navigator.share)try{return await navigator.share({title:`${b!.team}, a season album`,url:url()})}catch(e){if((e as Error).name==='AbortError')return}try{await navigator.clipboard.writeText(url());say('Link copied. Anyone with it can read the album.')}catch{say('Copy this link: '+url())}}
   return <main class="album"><nav class="bar"><button class="plain" onClick={()=>back(code)}>Back to the league</button>{b.kept&&<><button class="plain" onClick={()=>set('edit')}>Change cover</button><button class="plain" disabled={!live.v.album} onClick={share}>Share</button><button class="big" onClick={print}>Print or save as PDF</button></>}</nav>{note&&<p class="yes" role="status">{note}</p>}
     <Pages b={b} free={!b.kept}/>{!b.kept?<Offer b={b} buy={()=>set('bank')}/>:<p class="fine keepnote">The link works for a year after the league’s last day of play. A printed or saved copy is yours for good.</p>}
     {sheet==='bank'&&<Bank live={live} close={()=>set('')} done={k=>{if(k)live.set({album:k});set('');say(`It’s yours. ${money(GIVEN)} goes to the shelters (test).`);scrollTo(0,0)}}/>}{sheet==='edit'&&<Edit b={b} live={live} close={()=>set('')}/>}</main>
 }
 export function SharedAlbum({code,k}:{code:string,k:string}){
   const [b,set]=useState<Book|null>(null),[no,say]=useState('')
-  useEffect(()=>{fetch(`/api/album/${code}/${k}`).then(async r=>{const j=await r.json() as any;r.ok?set(j):say(j.why)}).catch(()=>say('We can’t open that album right now. Please try again.'))},[])
+  useEffect(()=>{fetch(`${BASE}/api/album/${code}/${k}`).then(async r=>{const j=await r.json() as any;r.ok?set(j):say(j.why)}).catch(()=>say('We can’t open that album right now. Please try again.'))},[])
   if(no)return <main class="lost"><section class="paper"><h2>Season album</h2><p>{no}</p></section></main>
   if(!b)return <main class="lost"><p class="loading">Opening the album…</p></main>
-  return <main class="album"><nav class="bar"><a class="plain" href="/">Play The Waiting League</a><button class="big" onClick={print}>Print or save as PDF</button></nav><Pages b={b}/></main>
+  return <main class="album"><nav class="bar"><a class="plain" href={BASE+"/"}>Play The Waiting League</a><button class="big" onClick={print}>Print or save as PDF</button></nav><Pages b={b}/></main>
 }
 /** The way in, from the league page and the last day. */
 export function AlbumCard({s,me,open}:{s:L.State,me:string,open:()=>void}){
   const p=L.player(s,me)!,face=p.slots.flatMap(x=>x.a?[s.animals[x.a]]:[]).slice(0,3)
-  return <button class="albumcard" onClick={open}><span class="mini"><img src="/art/album/cover.webp" alt="" loading="lazy"/>{face[0]&&<Sprite a={face[0]}/>}</span><span><b>{p.album?'Open your season album':'Your season album'}</b><small>{p.album?'It fills up as you play.':`A picture book of ${p.name}. Read the first pages free.`}</small></span></button>
+  return <button class="albumcard" onClick={open}><span class="mini"><img src={BASE+"/art/album/cover.webp"} alt="" loading="lazy"/>{face[0]&&<Sprite a={face[0]}/>}</span><span><b>{p.album?'Open your season album':'Your season album'}</b><small>{p.album?'It fills up as you play.':`A picture book of ${p.name}. Read the first pages free.`}</small></span></button>
 }

@@ -6,7 +6,7 @@ import spots from './spots.json'
 import {ageText,stageOf,why} from '../score.ts'
 export const rm=(x:number)=>'RM'+(Number.isInteger(x)?x:x.toFixed(2))
 export const many=(n:number,one:string,more=one+'s')=>`${n} ${n===1?one:more}`
-export const Sprite=({a,size}:{a:{sprite:number,flip?:boolean,name?:string},size?:string})=><img class={'sprite'+(a.flip?' flip':'')} src={`/art/s/${a.sprite}.webp`} alt="" draggable={false} style={size?{height:size}:undefined} loading="lazy"/>
+export const Sprite=({a,size}:{a:{sprite:number,flip?:boolean,name?:string},size?:string})=><img class={'sprite'+(a.flip?' flip':'')} src={`${BASE}/art/s/${a.sprite}.webp`} alt="" draggable={false} style={size?{height:size}:undefined} loading="lazy"/>
 /** Where the tag hangs on this animal, in percent of its picture. Read from the animal's own neck. */
 export const neck=(a:{sprite:number,flip?:boolean})=>{const [x,y]=spots[a.sprite];return{left:(a.flip?100-x:x)+'%',top:y+'%'}}
 /** Where the animal itself is inside its picture: its middle and its width, in percent. */
@@ -14,7 +14,7 @@ export const box=(a:{sprite:number,flip?:boolean})=>{const [,,,,,l,r]=spots[a.sp
 /** The middle and half width of the face, in percent of the picture's width. */
 export const faceAt=(a:{sprite:number,flip?:boolean})=>{const [,,x,,r]=spots[a.sprite];return{x:a.flip?100-x/3.8:x/3.8,r:r/3.8*.85}}
 /** Just the face, for small round pictures. The picture is 380 by 400. */
-export const Face=({a}:{a:{sprite:number,flip?:boolean}})=>{const [,,x,y,r]=spots[a.sprite],z=50/r;return <i class={'face'+(a.flip?' flip':'')}><img src={`/art/s/${a.sprite}.webp`} alt="" draggable={false} loading="lazy" style={{width:380*z+'%',left:50-x*z+'%',top:50-y*z+'%'}}/></i>}
+export const Face=({a}:{a:{sprite:number,flip?:boolean}})=>{const [,,x,y,r]=spots[a.sprite],z=50/r;return <i class={'face'+(a.flip?' flip':'')}><img src={`${BASE}/art/s/${a.sprite}.webp`} alt="" draggable={false} loading="lazy" style={{width:380*z+'%',left:50-x*z+'%',top:50-y*z+'%'}}/></i>}
 export const Tag=({n,soft}:{n:number,soft?:boolean})=><span class={'tag'+(soft?' soft':'')}><b>{n}</b></span>
 export const kind=(a:Animal)=>a.f[0]?(a.f[1]<8?'puppy':'dog'):(a.f[1]<8?'kitten':'cat')
 export const facts=(a:Animal)=>`${a.f[4]?'Female':'Male'} ${kind(a)}, ${ageText(a.f[1])}`

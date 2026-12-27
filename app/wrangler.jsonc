@@ -8,6 +8,18 @@
   "migrations": [{"tag": "v1", "new_sqlite_classes": ["League"]}],
   "observability": {"enabled": true},
   "env": {
+    "live": {
+      "name": "waiting-league",
+      "vars": {"LEAGUES_PER_HOUR": "60"},
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [
+        {"pattern": "kyisaiah47.dev/hackathons/waiting-league", "zone_name": "kyisaiah47.dev"},
+        {"pattern": "kyisaiah47.dev/hackathons/waiting-league/*", "zone_name": "kyisaiah47.dev"}
+      ],
+      "assets": {"directory": "dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/hackathons/waiting-league/api/*"]},
+      "durable_objects": {"bindings": [{"name": "LEAGUE", "class_name": "League"}]}
+    },
     "staging": {
       "name": "waiting-league-staging",
       "vars": {"LEAGUES_PER_HOUR": "100"},

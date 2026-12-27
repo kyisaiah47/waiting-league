@@ -15,11 +15,11 @@ export class Live{
   set(p:Partial<View>){this.v={...this.v,...p};this.subs.forEach(f=>f())}
   async open(){
     if(this.shut||(this.ws&&this.ws.readyState<2))return
-    const w=this.ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/api/league/${this.code}`);let opened=false
+    const w=this.ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}${BASE}/api/league/${this.code}`);let opened=false
     w.onopen=()=>{opened=true;this.seen=Date.now();w.send(JSON.stringify({t:'hello',key:this.key??undefined}))}
     w.onmessage=e=>{this.seen=Date.now();this.hear(JSON.parse(e.data))}
     w.onclose=async()=>{if(w!==this.ws||this.shut)return;this.set({up:false})
-      if(!opened&&!this.v.s){const r=await fetch(`/api/league/${this.code}`).catch(()=>null);if(r&&(r.status===404)){return this.set({gone:'No league has that code. Check the four letters.'})}
+      if(!opened&&!this.v.s){const r=await fetch(`${BASE}/api/league/${this.code}`).catch(()=>null);if(r&&(r.status===404)){return this.set({gone:'No league has that code. Check the four letters.'})}
         // a plain request can't tell a missing league from a live one, so give up kindly after a few tries
         if(this.tries>=3)return this.set({gone:'We can’t open that league. Check the code, or try again in a minute.'})}
       setTimeout(()=>this.open(),Math.min(8000,400*2**this.tries++)*(.7+Math.random()*.6))}

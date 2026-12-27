@@ -49,22 +49,22 @@ export function Park({s,p,live,open,mine,how,over}:{over?:boolean,s:State,p:Play
   const park=useRef<HTMLDivElement>(null),stage=useRef<HTMLDivElement>(null),motion=useRef<ReturnType<typeof createPark>|null>(null),rig=useRef<Moves>({joints:{},trot:{}}),[alive,setAlive]=useState(false)
   const first=useRef(new Set(p.slots.map(x=>x.a))),now=useRef({s,p});now.current={s,p}
   const pal=(id:string,i:number):Pal=>{const {s,p}=now.current,ul=park.current!.querySelector<HTMLElement>('ul.photo')!,W=ul.clientWidth,full=ul.querySelector('button')!.offsetHeight,F=shape.current,h=full*F.feet[i][1],o=lineUp(s,p,full/W,F)[i],a={...s.animals[id],flip:o.flip}
-    return{id,src:`/art/s/${a.sprite}.webp`,flip:a.flip,x:ul.offsetLeft+o.x/100*W+(50-box(a).mid)/100*h*.95,y:ul.offsetTop+F.feet[i][0]/100*ul.clientHeight,h,...moves(a.sprite)}}
+    return{id,src:`${BASE}/art/s/${a.sprite}.webp`,flip:a.flip,x:ul.offsetLeft+o.x/100*W+(50-box(a).mid)/100*h*.95,y:ul.offsetTop+F.feet[i][0]/100*ul.clientHeight,h,...moves(a.sprite)}}
   /** Seated animals have a second picture, up on their feet, for the run. */
-  const moves=(n:number):Pick<Pal,'rig'|'trot'>=>{const t=rig.current.trot[n];return{rig:rig.current.joints[n],...(t&&{trot:{src:`/art/t/${n}.webp`,...t}})}}
-  const guest=(a:State['animals'][string]):Pal=>{const ul=park.current!.querySelector<HTMLElement>('ul.photo')!,h=ul.querySelector('button')!.offsetHeight;return{id:a.id,src:`/art/s/${a.sprite}.webp`,flip:!!a.flip,x:park.current!.clientWidth+h*.6,y:ul.offsetTop+.86*ul.clientHeight,h,...moves(a.sprite)}}
+  const moves=(n:number):Pick<Pal,'rig'|'trot'>=>{const t=rig.current.trot[n];return{rig:rig.current.joints[n],...(t&&{trot:{src:`${BASE}/art/t/${n}.webp`,...t}})}}
+  const guest=(a:State['animals'][string]):Pal=>{const ul=park.current!.querySelector<HTMLElement>('ul.photo')!,h=ul.querySelector('button')!.offsetHeight;return{id:a.id,src:`${BASE}/art/s/${a.sprite}.webp`,flip:!!a.flip,x:park.current!.clientWidth+h*.6,y:ul.offsetTop+.86*ul.clientHeight,h,...moves(a.sprite)}}
   // Behind another tab the pitch has no size, so there is nothing to place yet.
   const place=()=>park.current!.clientWidth&&motion.current?.setSquad(now.current.p.slots.map((x,i)=>x.a?pal(x.a,i):null))
   useEffect(()=>{let stop=false,seen:ResizeObserver|undefined;const host=park.current!,reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
     const door=()=>{const W=host.clientWidth,H=host.clientHeight,wide=host.querySelector('img')!.currentSrc.includes('wide'),[w,h,x,y,dw,dh]=DOORS[wide?'wide':'tall'],z=Math.max(W/w,H/h);return{x:x*w*z,y:H-h*z+y*h*z,w:dw*w*z,h:dh*h*z}}
-    rigs??=Promise.all(['joints','trot'].map(n=>fetch(`/art/${n}.json`).then(r=>r.ok?r.json():{}).catch(()=>({})))).then(([joints,trot])=>({joints,trot}))
+    rigs??=Promise.all(['joints','trot'].map(n=>fetch(`${BASE}/art/${n}.json`).then(r=>r.ok?r.json():{}).catch(()=>({})))).then(([joints,trot])=>({joints,trot}))
     Promise.all([rigs,...[...host.querySelectorAll<HTMLImageElement>('img')].map(i=>i.decode().catch(()=>{}))]).then(([j])=>{if(stop)return
       rig.current=j;motion.current=createPark(stage.current!,{door:door(),reduced});place();seen=new ResizeObserver(()=>{if(!host.clientWidth)return;motion.current!.resize();motion.current!.setDoor(door());place()});seen.observe(host);setTimeout(()=>!stop&&setAlive(true),120)}).catch(()=>{})
     return()=>{stop=true;seen?.disconnect();motion.current?.destroy();motion.current=null;setAlive(false)}},[p.id])
   const squad=p.slots.map(x=>x.a).join();useLayoutEffect(()=>{place()},[squad,tall,wide])
   const line=lineUp(s,p,tall,fm),cap=captain(p)
   return <div ref={park} class={(p.album?'lit ':'')+'park'+(alive?' alive':door?' door-open':'')}>
-    <picture><source srcset={`/art/${p.album?"evening":"pitch"}-wide.webp`} media="(min-width:940px)"/><img class="pitch" src={`/art/${p.album?"evening":"pitch"}-tall.webp`} alt=""/></picture>
+    <picture><source srcset={`${BASE}/art/${p.album?"evening":"pitch"}-wide.webp`} media="(min-width:940px)"/><img class="pitch" src={`${BASE}/art/${p.album?"evening":"pitch"}-tall.webp`} alt=""/></picture>
     <div class="stage" ref={stage}/>
     <div class="photo pics-only" aria-hidden="true">{p.slots.map((x,i)=>{const {x:X,flip}=line[i],a=x.a?{...s.animals[x.a],flip}:null,[Y,Z]=FEET[i];return a&&<div class="at" key={a.id} style={{...at(a,X),top:Y+'%','--z':Z,'--d':(i*37%11)/4+'s',zIndex:Math.round(Y)}}><span class="body"><Sprite a={a}/></span></div>})}
       {runs.filter(r=>!r.to).map(r=><div key={'r'+r.key} class="at run" style={{...at(r.a,line[r.slot].x),top:FEET[r.slot][0]+'%','--z':FEET[r.slot][1]}}><Sprite a={r.a}/></div>)}</div>
