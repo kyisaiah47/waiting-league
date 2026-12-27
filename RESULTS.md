@@ -3,7 +3,7 @@
 *The first section is our early replay, used to choose the squad size. Section 3 is the newer one, with choices.*
 
 ## 1. How often does a player have something to see?
-**Better, but not solved. With 11 animals instead of 5, a player has an own animal go home in 52 to 65% of weeks. That still leaves four to five weeks in ten without one.**
+**Better, but not solved. With 11 animals instead of 5, a player has an own animal go home in 52 to 65% of weeks. That still leaves three and a half to five weeks in ten without one.**
 
 We replayed 14-week seasons with real listings from the contest data. The low number is for players who pick at random, the high one for players who pick the newest animals.
 

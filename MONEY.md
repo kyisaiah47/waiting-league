@@ -56,7 +56,7 @@ The idea: a local business pays RM1 a point, up to RM800 a league. In our replay
 ## How the money moves
 1. The sponsor sets a limit before the season. It is on screen all season, with what is left.
 2. An animal goes home, a rescuer confirms it, and the sponsor owes its points in ringgit. The app writes a receipt with the animal's name.
-3. The pot is split evenly between the shelters, so no shelter earns more by marking faster.
+3. The pot is split evenly between the shelters, so a false home brings its shelter only a third.
 4. The money waits 14 days before it is ready to pay. If the animal comes back, the receipt is reversed and the money returns under the limit.
 5. In the core **every payment is a test**. In a real launch the sponsor and players pay the shelters' own accounts through a payment company; we never hold the money.
 

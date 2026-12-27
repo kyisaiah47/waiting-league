@@ -17,7 +17,7 @@ const secret=(n=20)=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>'abcd
 const hash=async(s:string)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('')
 const json=(x:unknown,status=200)=>Response.json(x,{status,headers:{'cache-control':'no-store'}})
 interface Env{LEAGUE:DurableObjectNamespace<League>;ASSETS:Fetcher;LEAGUES_PER_HOUR?:string}
-type Who={p?:string,r?:boolean,left:number,at:number}
+type Who={p?:string,r?:boolean,met?:number,left:number,at:number}
 
 export default{
   async fetch(req:Request,env:Env):Promise<Response>{
@@ -101,7 +101,7 @@ export class League extends DurableObject<Env>{
         const p='p'+(s.players.length+1);this.ctx.storage.sql.exec('insert into keys values(?,?)',h,p);who.p=p;w.serializeAttachment(who)
         this.commit([{t:'join',id:p,name,squad:f.slice(0,L.SQUAD),extra:f.slice(L.SQUAD,3*L.SQUAD)}],id);return say({t:'ok',id,me:p,token})
       }
-      this.commit(this.decide(m,who),id);say({t:'ok',id})
+      this.commit(this.decide(m,who),id);w.serializeAttachment(who);say({t:'ok',id})
     }catch(x){say({t:'no',id,why:x instanceof Error?x.message:'That didn’t work.'})}
   }
   decide(m:any,who:Who):Ev[]{
@@ -118,8 +118,9 @@ export class League extends DurableObject<Env>{
         if(me)return a.meets?.includes(me)?[]:[{t:'meet',a:a.id,p:me}]
         // A visitor from a shared link counts once for each animal, by a random number their own browser made up.
         if(typeof m.guest!=='string'||!/^[\w-]{8,40}$/.test(m.guest)||(a.guests??0)>=200)return[]
+        if((who.met??0)>=5)throw Error('That’s plenty for one visit.')
         const k=`meet:${a.id}:${a.from}:${m.guest}`,q=this.ctx.storage.sql;if(q.exec('select 1 from done where id=?',k).toArray().length)return[]
-        q.exec('insert into done values(?)',k);return[{t:'meet',a:a.id,p:null}]}
+        q.exec('insert into done values(?)',k);who.met=(who.met??0)+1;return[{t:'meet',a:a.id,p:null}]}
       case'home':case'back':case'new':break
       default:throw Error('We don’t know that button.')
     }

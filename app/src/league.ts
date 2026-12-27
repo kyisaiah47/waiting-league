@@ -38,8 +38,8 @@ export const HOLD=14,HOMES_A_DAY=10
 export const holdLeft=(s:State,r:Receipt)=>Math.max(0,HOLD-(s.day-(r.on??r.day)))
 export const ready=(s:State)=>s.receipts.reduce((t,r)=>t+(r.kind==='home'&&!r.undone&&!holdLeft(s,r)?r.rm:0),0)
 export const gifts=(s:State)=>s.receipts.reduce((t,r)=>t+(r.kind==='gift'?r.rm:0),0)
-/** People who asked to meet an animal: each team once, plus visitors from a shared link. It never touches points. */
-export const asked=(a:Animal)=>(a.meets?.length??0)+(a.guests??0)
+/** League members who asked to meet an animal, each team once. Taps from a shared link can be faked, so they are kept apart in `guests` and move nothing. Neither touches points. */
+export const asked=(a:Animal)=>a.meets?.length??0
 export const pot=(s:State)=>sponsored(s)+gifts(s)
 export const table=(s:State)=>[...s.players].sort((a,b)=>b.points-a.points||b.homes-a.homes||a.name.localeCompare(b.name))
 export const place=(s:State,id:string)=>1+s.players.filter(p=>p.points>player(s,id)!.points).length

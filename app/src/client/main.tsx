@@ -96,7 +96,7 @@ function Game({code}:{code:string}){
     {sheet?.k==='slot'&&sheet.free&&my&&<Sheet close={close} label="Choose an animal" wide><h2>{slot?.a?`Who steps in for ${s.animals[slot.a].name}?`:slot?.was?`${s.animals[slot.was].name} went home. Who’s next?`:'Who joins?'}</h2><p class="lead2">{s.day===1?'Counts right away on opening day.':'Counts for you from tomorrow.'}{!slot?.a&&' If you don’t choose, someone steps in overnight.'}</p>{no&&<p class="no" role="alert">{no}</p>}{!slot?.a&&<><StepIn s={s} my={my} slot={sheet.i} act={act} busy={busy}/><h3 class="or">Or anyone else who is waiting</h3></>}<Board s={s} me={me} open={openA} pick={a=>act({t:'pick',slot:sheet.i,a:a.id})}/></Sheet>}
   </main>
 }
-/** The way from liking an animal in the game to meeting it. Only the rescuer sees how many people asked. */
+/** The way from liking an animal in the game to meeting it. Only the rescuer sees how many people asked. A visitor without a team is shown there as unchecked. */
 function Meet({s,a,me,live}:{s:State,a:Animal,me:string|null,live:Live}){
   const [b,no,run]=useBusy(),mark='meet:'+s.code+a.id+a.from,[on,setOn]=useState(!!(me?a.meets?.includes(me):keep.get(mark))),[sent,setSent]=useState(''),url=`${location.origin}/l/${s.code}#${a.id}`
   const guest=()=>{let g=keep.get('guest');if(!g)keep.set('guest',g=crypto.randomUUID());return g}
