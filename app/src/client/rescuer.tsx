@@ -3,11 +3,12 @@ import * as L from '../league.ts'
 import type {Animal,State} from '../league.ts'
 import {useLive} from './net.ts'
 import type {Live} from './net.ts'
-import {Face,Reasons,Sheet,Sprite,Tag,facts,many,rm,useBusy,useSome,waitText} from './bits.tsx'
+import {Face,Reasons,Sheet,Sprite,Tag,facts,many,rm,useBack,useBusy,useSome,waitText} from './bits.tsx'
 import {worth} from '../score.ts'
 import {clean,nameNo} from '../names.ts'
 export function Rescuer({code}:{code:string}){
   const key=location.hash.slice(1),live=useLive(code,key),[ask,setAsk]=useState<{a:Animal,k:'home'|'back'}|null>(null),[add,setAdd]=useState(false),[find,setFind]=useState(''),[done,setDone]=useState(''),[some,more]=useSome(),[some2,more2]=useSome()
+  useBack(!!ask||add,()=>{setAsk(null);setAdd(false)})
   useEffect(()=>{if(!done)return;const t=setTimeout(()=>setDone(''),7000);return()=>clearTimeout(t)},[done])
   useEffect(()=>{const f=()=>location.reload();addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[])
   const v=live?.v,s=v?.s
@@ -40,7 +41,7 @@ function Add({s,live,close,done}:{s:State,live:Live,close:()=>void,done:(t:strin
     <label for="age">Age</label><div class="two"><input id="age" type="number" min="0" max={unit===1?255:21} inputMode="numeric" value={age} onInput={e=>setAge(e.currentTarget.value)} required/><select aria-label="Months or years" value={unit} onChange={e=>setUnit(+e.currentTarget.value)}><option value={1}>months</option><option value={12}>years</option></select></div>
     <Pick t="Sex" v={g} set={setG} o={[[1,'Female'],[0,'Male']]}/><Pick t="Breed" v={mixed} set={setMixed} o={dog?[[1,'Mixed'],[0,'One breed']]:[[0,'House cat or breed'],[1,'Mixed']]}/><Pick t="All black?" v={black} set={setBlack} o={[[0,'No'],[1,'Yes']]}/><Pick t="Size when grown" v={size} set={setSize} o={[[1,'Small'],[2,'Medium'],[3,'Large'],[4,'Extra large']]}/><Pick t="Fur" v={fur} set={setFur} o={[[1,'Short'],[2,'Medium'],[3,'Long']]}/><Pick t="Vaccinated" v={vac} set={setVac} o={YN}/><Pick t="Dewormed" v={dew} set={setDew} o={YN}/><Pick t="Neutered" v={neu} set={setNeu} o={YN}/><Pick t="Health" v={health} set={setHealth} o={[[1,'Healthy'],[2,'Small injury'],[3,'Serious injury']]}/>
     <label for="ph">How many photos will the listing have?</label><input id="ph" type="number" min="0" max="30" inputMode="numeric" value={photos} onInput={e=>setPhotos(e.currentTarget.value)} required/>
-    <label for="tx">Write-up</label><textarea id="tx" rows={3} value={text} onInput={e=>setText(e.currentTarget.value)} maxLength={3000}/><p class="fine">{many(words,'word')}. Only the number of words is used. The text stays on this phone. More photos and a longer write-up lower the number, because animals listed like that found homes sooner.</p>
+    <label for="tx">Write-up</label><textarea id="tx" rows={3} value={text} onInput={e=>setText(e.currentTarget.value)} maxLength={3000}/><p class="fine">{many(words,'word')}. Only the number of words is used. The text stays on this phone. Photos and write-up length can move the number either way.</p>
     <fieldset><legend>Drawing for the squad photo</legend><div class="pics">{Array.from({length:48},(_,i)=><button type="button" key={i} aria-pressed={pic===i} aria-label={`Drawing ${i+1}`} onClick={()=>setPic(i)}><Sprite a={{sprite:i+(dog?0:48)}}/></button>)}</div></fieldset></div>
     <aside><div class="preview"><Sprite a={{sprite:pic+(dog?0:48)}}/><Tag n={now}/></div><Reasons f={f} stage={0} name={label} what={(dog?'puppy':'kitten')+' in the first week'}/></aside></div>
     {no&&<p class="no" role="alert">{no}</p>}<div class="row"><button class="big" disabled={busy}>List {clean(name,14)||'this animal'}</button></div></form></Sheet>

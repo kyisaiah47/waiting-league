@@ -10,14 +10,14 @@ You and up to five friends each keep a squad of 11 animals that are waiting for 
 ## Why a league
 People already pay attention for months to athletes they will never meet, because a friend picked a different one. Charity leagues raise money that way: £3,400 in [one](https://justgiving.com/fundraising/fplcalm), £720 from 18 people in [another](https://www.justgiving.com/campaign/hfcfpl2526), where 40% went back as prizes. Both offer prizes. Ours has none and no entry fee, so we expect less per player.
 
-No weekly chore. Empty places refill overnight, and in 1,000 replayed seasons doing nothing did as well as choosing at random. Four choices are optional: the opening squad, a captain, who steps in, and swaps. No numbers-only plan clearly beat random. Small ones bring more homes. Big ones bring rare, big days, but about 8% fewer points.
+No weekly chore. Empty places refill overnight, and in 1,000 replayed seasons doing nothing did as well as choosing at random. Four choices are optional: the opening squad, a captain, who steps in, and swaps. No numbers-only plan clearly beat random. Small ones bring more homes. Big ones bring about 8% fewer points.
 
 **From liking to meeting.** Every waiting animal's card asks "Could Bruno be yours?" One tap tells the rescuer that somebody wants to meet. A shared link opens straight on the animal. It changes no points.
 
 ## The points
 A point is one week of waiting, at the pace similar animals found homes. The model learned from 14,993 past PetFinder.my listings: age, size, breed, health, photos, write-up, fee. It is small: 220 decision trees in 81 KB, inside the game's server, with no AI service.
 
-It asks three plain questions. Will this animal go home in the first week? If not, by day 30? If not, by day 90? Each answer gives its own number, so an animal still waiting on day 8 or day 31 becomes worth more or less from then on. Points stop at 40. The reasons on a card are exact shares, so they always add up to the number.
+It asks three plain questions. Will this animal go home in the first week? If not, by day 30? If not, by day 90? Each answer gives its own number, so an animal still waiting on day 8 or day 31 becomes worth more or less from then on. Points stop at 40. Our data stops at about 100 days, so bigger numbers assume the same pace continues. The reasons on a card are exact shares, so they always add up to the number.
 
 ![A home on every phone, a card with its reasons, and a vaccination paid for together](CARD_IMAGE)
 
@@ -37,7 +37,7 @@ Fair means every kind of animal earns the same per place in a squad. We checked 
 
 **Ours is harder to cheat.** An attacker with a stronger model takes only the animals we underpay. We split the data ten ways, and ours won all ten: 23% on average against 42%. (Rows above those two show one split.) A second kind of attacker gained 18% against 30%. Ours also predicts homes by day 30 slightly better (AUC 0.692 against 0.677).
 
-**What is still wrong:** animals a general AI calls hard are 8% underpaid. The oldest, and those with few photos, are 5% underpaid. The straight line gets these three closer, 1 to 4% over. We still chose ours, because cheats hurt every animal in the league. Two searches for a fix gained under one point.
+**What is still wrong:** animals a general AI calls hard are 8% underpaid. The oldest, and those with few photos, are 5% underpaid. The straight line gets these three closer, 1 to 4% over. We still chose ours, because cheats hurt every animal in the league.
 
 ## When a dog comes back
 The rescuer confirms in two taps. The points leave the table, the money goes back under the sponsor's limit, and the receipt says why. The dog keeps its weeks of waiting and everyone who asked to meet it. Every phone reads one list of events, so they cannot disagree. We tested six players and a rescuer at once, with lost connections and double taps.
@@ -48,7 +48,7 @@ The rescuer confirms in two taps. The points leave the table, the money goes bac
 - Sponsor money waits 14 days before it is ready to pay. A return in that time stops it. A later one is still taken back.
 - One league can mark ten homes a day. The sponsor's limit caps any damage.
 - An animal signed today counts from tomorrow (after opening day), so a same-day tip is worth nothing. A tip about next week still helps, so receipts show when an animal was signed just before it went home.
-- Leaving out photos raises an animal's points, in one test from 11 to 16. Such animals waited longer, and the even split leaves the shelter only a third of the extra money.
+- Leaving out photos can raise an animal's points, in one test from 11 to 16. Such animals waited longer, and the even split leaves the shelter only a third of the extra money.
 - Anyone can tap Meet through a shared link, so those taps are shown apart as unchecked. Only league members' requests move an animal up the rescuer's list.
 - Rude names, web links and phone numbers are refused. New leagues, messages and gifts are limited.
 
@@ -78,11 +78,11 @@ Most inputs are guesses, listed in the repository. **The sponsor is unproven and
 **Per 1,000 active players a month: $0**, inside Cloudflare's free limits up to about 4,000 players. At 10,000 it is about $17.50 a month, or $1.75 per 1,000. There is no AI bill. This comes from the price list, not real crowds. A person's time to welcome rescuers is extra.
 
 ## How it would launch
-1. **One shelter, one league.** A rescuer already updates listings when an animal goes home. Ours takes two taps.
+1. **One shelter, one league, no sponsor money yet.** A false home then pays nothing. Marking a home takes two taps.
 2. **Ask three Malaysian businesses** for one fixed limit each. If they say no, gifts still reach shelters.
 3. **Then more shelters**, with listings coming straight from PetFinder.my if it agrees.
 
-We would watch one number first: how many people ask to meet the animals nobody picks? The app already counts requests from league members, one per player. Taps from shared links could be faked, so they don't count. If it stays flat, this is only a game.
+We would watch one number first: how many people ask to meet the animals nobody picks? The app counts league members' requests, one per player. Taps from shared links don't count. If it stays flat, this is only a game.
 
 ## What we do not know
 - No real player or rescuer has used it, so we cannot say that playing leads to more visits or adoptions. Our seasons are replays of past listings.

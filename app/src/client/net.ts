@@ -34,6 +34,8 @@ export class Live{
     while(this.queue.length&&!stop){const e=this.queue.shift()!,b=s;s=apply(s,e);this.heard.forEach(f=>f(e,b,s));if(e.t==='home'&&e.p&&this.queue.length){stop=true;wait=1100}else if(this.queue[0]?.t==='day'){stop=true;wait=260}}
     this.set({s,busy:this.queue.length>0});if(this.queue.length)this.timer=setTimeout(this.play,document.hidden?0:wait) as any
   }
+  /** Someone tapped Skip ahead: show the result of the rest of the week at once. */
+  skip(){clearTimeout(this.timer);this.timer=0;let s=this.v.s;if(!s)return;for(const e of this.queue)s=apply(s,e);this.queue=[];this.set({s,busy:false})}
   /** Sends one action. It keeps its own ID, so sending it again after a lost connection never counts twice. */
   act(m:Record<string,unknown>):Promise<any>{const x={...m,id:uid()};return new Promise((ok,no)=>{this.wait.set(x.id,{ok,no,m:x});if(this.ws?.readyState===1&&this.v.up)this.ws.send(JSON.stringify(x));setTimeout(()=>{if(this.wait.delete(x.id))no(Error('No answer yet. Check your connection and try again.'))},12e3)})}
   close(){this.shut=true;clearInterval(this.beat);clearTimeout(this.timer);removeEventListener('online',this.now);document.removeEventListener('visibilitychange',this.now);this.ws?.close()}

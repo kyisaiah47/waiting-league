@@ -24,6 +24,18 @@ export function Sheet({close,label,children,wide}:{close:()=>void,label:string,c
   useEffect(()=>{const d=r.current!,back=document.activeElement as HTMLElement|null;d.showModal();d.scrollTop=0;return()=>{d.close();back?.focus?.({preventScroll:true})}},[])
   return <dialog ref={r} class={'sheet'+(wide?' wide':'')} aria-label={label} onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===r.current)close()}}><div class="sheet-in"><button class="x" onClick={close} aria-label="Close"><svg viewBox="0 0 20 20" width="20"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>{children}</div></dialog>
 }
+/** The phone's Back button closes an open sheet instead of leaving the league. */
+let ours=0,skip=false
+addEventListener('popstate',()=>{skip=ours>0;if(skip)ours--})
+export function useBack(open:boolean,close:()=>void){
+  const now=useRef(close);now.current=close
+  useEffect(()=>{if(!open)return
+    history.pushState({sheet:1},'',location.href)
+    const f=()=>{if(!skip)now.current()}
+    addEventListener('popstate',f)
+    return()=>{removeEventListener('popstate',f);if(history.state?.sheet){ours++;history.back()}}
+  },[open])
+}
 /** The points, taken apart. Each line is a real amount from the model and together they make the total. */
 export function Reasons({f,stage,name,what}:{f:number[],stage:number,name:string,what:string}){
   const w=useMemo(()=>why(f,stage),[f.join(),stage]),top=w.parts.slice(0,4),rest=w.parts.slice(4).reduce((t,p)=>t+p.add,0)

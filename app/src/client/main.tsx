@@ -3,7 +3,7 @@ import {useEffect,useMemo,useRef,useState} from 'preact/hooks'
 import * as L from '../league.ts'
 import type {Animal,State} from '../league.ts'
 import {keep,useLive,Live} from './net.ts'
-import {AnimalTop,Face,Line,Reasons,Sheet,Sprite,Tag,facts,kind,many,rm,stageOf,useBusy,useSome,useWide,waitText} from './bits.tsx'
+import {AnimalTop,Face,Line,Reasons,Sheet,Sprite,Tag,facts,kind,many,rm,stageOf,useBack,useBusy,useSome,useWide,waitText} from './bits.tsx'
 import {Park} from './park.tsx'
 import {AfterHome,Final,Give,Opening,StepIn} from './choices.tsx'
 import {Rescuer} from './rescuer.tsx'
@@ -42,7 +42,7 @@ function League({s,me,live,open,team,busy,wide}:{s:State,me:string|null,live:Liv
   const [b,no,run]=useBusy(),[copied,setCopied]=useState(''),link=location.origin+'/l/'+s.code,resc=keep.get('rescuer:'+s.code),[some,more]=useSome(),copy=(t:string,k:string)=>navigator.clipboard.writeText(t).then(()=>{setCopied(k);setTimeout(()=>setCopied(''),1800)}).catch(()=>setCopied(''))
   return <section class="paper"><h2>{s.name}</h2><Table s={s} me={me} open={team}/>
     {!s.solo&&s.players.length<L.MAX_TEAMS&&<div class="invite"><p>Friends join with this code</p><strong>{s.code}</strong><button class="plain" onClick={()=>copy(link,'l')}>{copied==='l'?'Copied':'Copy the link'}</button></div>}
-    {me===s.host&&!wide&&<div class="clock"><h3>Practice clock</h3>{L.over(s)?<p>The season is over. {many(s.receipts.filter(r=>r.kind==='home'&&!r.undone).length,'animal')} went home.</p>:<><p>In a real league, homes come from rescuers. Here you can move time forward and see who finds a home.</p><div class="row"><button class="big" disabled={b||busy} onClick={()=>run(()=>live.act({t:'clock',days:1}))}>Next day</button><button class="plain" disabled={b||busy} onClick={()=>run(()=>live.act({t:'clock',days:7}))}>Play a week</button></div></>}{no&&<p class="no" role="alert">{no}</p>}</div>}
+    {me===s.host&&!wide&&<div class="clock"><h3>Practice clock</h3>{L.over(s)?<p>The season is over. {many(s.receipts.filter(r=>r.kind==='home'&&!r.undone).length,'animal')} went home.</p>:<><p>In a real league, homes come from rescuers. Here you can move time forward and see who finds a home.</p><div class="row"><button class="big" disabled={b||busy} onClick={()=>run(()=>live.act({t:'clock',days:1}))}>Next day</button>{busy?<button class="plain" onClick={()=>live.skip()}>Skip ahead</button>:<button class="plain" disabled={b} onClick={()=>run(()=>live.act({t:'clock',days:7}))}>Play a week</button>}</div></>}{no&&<p class="no" role="alert">{no}</p>}</div>}
     {resc&&<div class="clock"><h3>The rescuer’s page</h3><p>A rescuer has their own page. That’s where an animal gets marked as home. Open it on another phone and watch every screen change.</p><div class="row"><a class="plain" href={`/r/${s.code}#${resc}`} target="_blank" rel="noopener">Open it</a><button class="plain" onClick={()=>copy(location.origin+`/r/${s.code}#${resc}`,'r')}>{copied==='r'?'Copied':'Copy the link'}</button></div></div>}
     {(!wide||s.news.length>3||!s.news.length)&&<><h3>Everything so far</h3><ul class="feed">{s.news.slice(0,some).map(n=><Line key={n.n} n={n} s={s} me={me} open={open}/>)}</ul>{more(s.news.length)}{!s.news.length&&<p class="empty">Nothing yet. The first home will show up here.</p>}</>}</section>
 }
@@ -67,6 +67,7 @@ function Game({code}:{code:string}){
   const v=live?.v,s=v?.s;useEffect(()=>{if(s)keep.set('last',code)},[!!s]);useEffect(()=>{if(wide&&tab==='squad')setTab('league')},[wide])
   // When one of yours goes home, you should be looking at the pitch.
   const home=s?.players.find(p=>p.id===v!.me)?.homes??0,before=useRef(home);useEffect(()=>{if(home>before.current&&tab==='squad'||home>before.current&&wide)(wide?document.querySelector('.home'):window)?.scrollTo({top:0,behavior:'smooth'});before.current=home},[home])
+  useBack(!!sheet,()=>{setSheet(null);say('')})
   // A shared link opens straight on the animal.
   useEffect(()=>{const a=location.hash.slice(1);if(a&&s?.animals[a]){setSheet({k:'animal',id:a});history.replaceState(null,'',location.pathname)}},[!!s])
   if(v?.gone)return <main class="lost"><section class="paper"><h2>League {code}</h2><p>{v.gone}</p><button class="big" onClick={()=>go('/')}>Back to the start</button></section></main>
@@ -80,7 +81,7 @@ function Game({code}:{code:string}){
     <section class="home"><header class="score"><div><h1>{shown.name}</h1><p class="sub">Day {s.day}. {my?'':'Watching. '}{s.players.length<2?'Waiting for friends':s.players.every(p=>p.points===shown.points)?'All level':`${['1st','2nd','3rd','4th','5th','6th'][L.place(s,shown.id)-1]} of ${s.players.length}`}</p></div><p class="total" key={shown.points}><strong>{shown.points}</strong><span>{shown.points===1?'point':'points'}</span></p></header>
       <Park s={s} p={shown} live={live} open={spot} mine={!!my} how={()=>setSheet({k:'how'})} over={L.over(s)}/>
       {!my&&<Join s={s} live={live}/>}
-      <div class="paper now">{me===s.host&&!L.over(s)&&<div class="tick"><button class="big" disabled={busy||v!.busy} onClick={()=>act({t:'clock',days:1})}>Next day</button><button class="plain" disabled={busy||v!.busy} onClick={()=>act({t:'clock',days:7})}>Play a week</button></div>}{L.over(s)&&!v!.busy&&<Final s={s} my={my??null} again={()=>go('/')}/>}{my&&<Opening s={s} my={my} act={act} busy={busy}/>}{my&&!v!.busy&&<AfterHome s={s} my={my} live={live} act={act} busy={busy} more={i=>setSheet({k:'slot',i,free:true})}/>}<div class="nowhead"><h2 class="swipe">Just now</h2></div>
+      <div class="paper now">{me===s.host&&!L.over(s)&&<div class="tick"><button class="big" disabled={busy||v!.busy} onClick={()=>act({t:'clock',days:1})}>Next day</button>{v!.busy?<button class="plain" onClick={()=>live!.skip()}>Skip ahead</button>:<button class="plain" disabled={busy} onClick={()=>act({t:'clock',days:7})}>Play a week</button>}</div>}{L.over(s)&&!v!.busy&&<Final s={s} my={my??null} again={()=>go('/')}/>}{my&&<Opening s={s} my={my} act={act} busy={busy}/>}{my&&!v!.busy&&<AfterHome s={s} my={my} live={live} act={act} busy={busy} more={i=>setSheet({k:'slot',i,free:true})}/>}<div class="nowhead"><h2 class="swipe">Just now</h2></div>
         {s.news.length?<ul class="feed">{s.news.slice(0,wide?3:5).map(n=><Line key={n.n} n={n} s={s} me={me} open={openA}/>)}</ul>:<p class="empty">Day {s.day}. Your squad is ready and waiting. The number on each tag is what a home is worth.</p>}
         {no&&!sheet&&<p class="no" role="alert">{no}</p>}<Made/></div>
     </section>
