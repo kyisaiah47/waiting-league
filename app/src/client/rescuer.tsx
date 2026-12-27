@@ -4,6 +4,7 @@ import type {Animal,State} from '../league.ts'
 import {useLive} from './net.ts'
 import type {Live} from './net.ts'
 import {Face,Reasons,Sheet,Sprite,Tag,facts,many,rm,useBack,useBusy,useSome,waitText} from './bits.tsx'
+import {Check} from './words.tsx'
 import {worth} from '../score.ts'
 import {clean,nameNo} from '../names.ts'
 export function Rescuer({code}:{code:string}){
@@ -16,6 +17,7 @@ export function Rescuer({code}:{code:string}){
   if(!live||!s)return <main class="lost"><p class="loading">Opening your page…</p></main>
   const q=find.trim().toLowerCase(),all=Object.values(s.animals).filter(a=>!q||a.name.toLowerCase().includes(q)),wait=all.filter(a=>a.home===undefined).sort((a,b)=>L.asked(b)-L.asked(a)||a.name.localeCompare(b.name)),home=all.filter(a=>a.home!==undefined).sort((a,b)=>b.home!-a.home!)
   return <main class="desk"><header><h1>Rescuer’s page</h1><p>Tell the league when an animal goes home. You can do it whenever you have a minute. The points and money are the same if you do it next week.</p><div class="row"><button class="big" onClick={()=>setAdd(true)}>List a new animal</button></div></header>{done&&<p class="yes" key={done} role="status">{done}</p>}
+    <Check s={s} live={live}/>
     <section class="paper"><label for="find">Find an animal</label><input id="find" type="search" value={find} onInput={e=>setFind(e.currentTarget.value)} placeholder="Name" autocomplete="off"/>
       <h2>Waiting</h2><ul class="rows">{wait.slice(0,some).map(a=><li key={a.id}><Face a={a}/><span><b>{a.name}</b><small>{facts(a)}. {waitText(L.waitedDays(a,s.day))}.</small>{L.asked(a)>0&&<small class="asked">{many(L.asked(a),'person','people')} asked to meet {a.name}</small>}{!!a.guests&&<small>{many(a.guests,'tap','taps')} from a shared link, not checked</small>}</span><button class="plain" aria-label={`${a.name} went home`} onClick={()=>setAsk({a,k:'home'})}>Went home</button></li>)}</ul>{more(wait.length)}{!wait.length&&<p class="empty">No animal with that name is waiting.</p>}
       {home.length>0&&<><h2>Went home</h2><ul class="rows">{home.slice(0,some2).map(a=><li key={a.id}><Face a={a}/><span><b>{a.name}</b><small>Home since day {a.home}</small></span><button class="plain" aria-label={`Change ${a.name}`} onClick={()=>setAsk({a,k:'back'})}>Change</button></li>)}</ul>{more2(home.length)}</>}

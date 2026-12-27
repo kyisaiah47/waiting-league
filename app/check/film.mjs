@@ -1,5 +1,5 @@
 // Films the real app one frame at a time for the demo video, so there is no stutter. Time inside each page is stepped by hand; the server is live.
-// CHROME=... node check/film.mjs URL OUTDIR shot     shots: open  squad  card  list  money  meet  back  wide
+// CHROME=... node check/film.mjs URL OUTDIR shot     shots: open  squad  card  list  money  meet  back  wide  line  album (stills)
 import {chromium} from 'playwright-core';import {spawn} from 'child_process';import {mkdirSync,readFileSync,writeFileSync} from 'fs';import {apply} from '../src/league.ts'
 const [,,base,out,shot]=process.argv,ws=base.replace('http','ws'),step=1000/60,nap=ms=>new Promise(r=>setTimeout(r,ms));mkdirSync(out,{recursive:true})
 const shim=step=>{const real=requestAnimationFrame.bind(window);let vt=1000,q=[],id=0;const T=new Map;performance.now=()=>vt;const d0=Date.now();Date.now=()=>d0+vt
@@ -9,7 +9,7 @@ const shim=step=>{const real=requestAnimationFrame.bind(window);let vt=1000,q=[]
  window.__step=()=>{vt+=step;for(const [i,[t,f,a]] of [...T])if(t<=vt){T.delete(i);try{f(...a)}catch(e){console.error(e)}}
   const now=q;q=[];for(const [,f] of now)f(vt);for(const a of document.getAnimations()){a.pause();const end=a.effect?.getComputedTiming().endTime??0,t=(a.currentTime||0)+step;if(t>=end)a.finish();else a.currentTime=t}}
  window.__frame=()=>new Promise(r=>real(()=>{window.__step();r()}))}
-const sharp={open:2,back:2,card:3,list:3,money:3,meet:3}[shot]??1   // Chrome only takes full-size pictures when the whole browser runs at that scale
+const sharp={open:2,back:2,card:3,list:3,money:3,meet:3,line:3,album:2}[shot]??1   // Chrome only takes full-size pictures when the whole browser runs at that scale
 const b=await chromium.launch({executablePath:process.env.CHROME,args:['--mute-audio','--force-device-scale-factor='+sharp,'--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']}),bad=[]
 // A league where a chosen animal is in the first player's squad.
 class C{constructor(code,key){this.code=code;this.key=key;this.w=new Map}
@@ -44,4 +44,14 @@ if(shot==='meet'){const L=await league('Tompok'),A=await page('a',390,844,3,`${b
   await A.p.locator('.photo button').nth(L.at).click();await A.p.waitForSelector('dialog[open] .meet');await nap(900);await A.p.evaluate(()=>{const d=document.querySelector('dialog[open]'),m=d.querySelector('.meet h3');let e=m;while(e&&e.scrollHeight<=e.clientHeight+2)e=e.parentElement;(e||d).scrollTop+=m.getBoundingClientRect().top-285});await R.p.evaluate(()=>scrollTo(0,110));await nap(400)
   await go(A,R);await run(2.4);await tap(A,A.p.locator('.meet button',{hasText:'Meet'}));await run(5.2)}
 if(shot==='wide'){const L=JSON.parse(readFileSync(out+'/squad-league.json')),x=await page('w',1920,1080,1,`${base}/l/${L.code}`,{['key:'+L.code]:L.keys[0]}),R=await page('r',390,844,1,`${base}/r/${L.code}#${L.rescuer}`);await x.p.waitForSelector('.alive',{timeout:120000});await R.p.waitForSelector('.rows li');await R.p.locator('#find').fill('Bruno');await R1(R,'Bruno','home').click();await go(x);await run(1);await yes(R).click();await nap(200);await run(6.5)}
+// One true line: the first player writes it, the rescuer checks it off camera, a friend cheers it.
+if(shot==='line'){const L=await league(),{A,B,R}=await phones(L);await A.p.locator('.photo button').nth(L.at).click();await A.p.waitForSelector('#say');await nap(900);const put=x=>x.p.evaluate(()=>{const f=document.querySelector('dialog[open] .say');let e=f;while(e&&e.scrollHeight<=e.clientHeight+2)e=e.parentElement;e.scrollTop+=f.getBoundingClientRect().top-170});await put(A);await B.p.locator('.tabs button',{hasText:'League'}).click();await nap(500)
+  await go(A,B);await run(.4);await typing(A,A.p.locator('#say'),'Greets every visitor like an old friend',.045);await run(.3);await tap(A,A.p.locator('.say button',{hasText:'Send'}));await run(.5);await R.p.locator('.check .big').click();await nap(400);await run(.7);await tap(B,B.p.locator('button.cheerbtn:visible').first());await run(4)}
+// The season album, as stills: real pages, the price, and the pitch with its lights on.
+if(shot==='album'){const L=await league(),post=async m=>console.log(JSON.stringify(await L.A.act(m)).slice(0,90)),R=await new C(L.code,L.rescuer).open();await R.act({t:'home',a:L.id,day:1});for(let d=0;d<8;d++){await L.A.act({t:'clock',days:3});await nap(900)}
+  const store={['key:'+L.code]:L.keys[0]},open=async(w,h,k)=>{const c=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:k});await c.addInitScript(o=>{for(const [k,v] of Object.entries(o))localStorage.setItem('wl:'+k,v)},store);const p=await c.newPage();p.on('pageerror',e=>bad.push(e.message));await p.goto(`${base}/l/${L.code}`);await p.waitForSelector('.photo .nm');return p}
+  const m=await open(390,844,3);await m.click('.tabs button:has-text("League")');await m.locator('.albumcard:visible').first().click();await m.waitForSelector('.offer-album');await nap(600);await m.locator('.offer-album').screenshot({path:out+'/album-offer.png'})
+  await m.click('.offer-album .big');await m.waitForSelector('.bank .big:not([disabled])');await nap(500);await m.locator('.bank').screenshot({path:out+'/album-bank.png'});await m.click('.bank .big');await m.waitForSelector('.bar .big');await nap(600)
+  for(const i of await m.locator('.book img').all())await i.evaluate(i=>{i.loading='eager';return i.decode()});const all=await m.locator('.leaf').count();for(let i=0;i<all;i++){const f=m.locator('.leaf').nth(i);console.log(i,(await f.innerText()).replace(/\s+/g,' ').slice(0,70));await f.screenshot({path:`${out}/album-${i}.png`})}
+  const w=await open(1920,1080,2);await w.waitForSelector('.park.lit');await nap(2500);await w.screenshot({path:out+'/album-lit.png'});n=60}
 await Promise.all(cast.map(x=>x.end()));writeFileSync(`${out}/${shot}.json`,JSON.stringify({seconds:n/60,taps},null,1));console.log(shot,'seconds',(n/60).toFixed(2),taps.length,'taps',bad.length?bad:'no page errors');await b.close();process.exit()

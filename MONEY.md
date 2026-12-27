@@ -40,6 +40,37 @@ Gifts only. **Every line marked "assumed" is our guess, to be replaced by real n
 
 The two sourced rates are for people who opened a donation page, not for people playing a game. The low case could still be too high.
 
+## Season album: a separate, optional RM10
+A picture book of the player's own season, to keep, share and print. It also hangs evening lights over their pitch, which is only for looks. It buys no points, and the game stays whole without it. **It works today with a test payment.** Not added to the gift figures.
+
+| For 1,000 players, one 14-week season | Low | Middle | High |
+|---|---|---|---|
+| Players who buy it | 1% ([games in general](https://www.devtodev.com/resources/articles/free-to-play-games-top-players-concerns-and-how-to-address-them), no study named) | 1.9% ([mobile players who bought anything in a month](https://gamedeveloper.com/business/just-1-9-percent-of-mobile-players-make-a-purchase-says-new-report), 2016) | 3.5% ([players who buy inside an app](https://sg.news.yahoo.com/global-champion-asians-spend-40-more-app-purchases-044022995.html), 2016) |
+| Price | RM10 | RM10 | RM10 |
+| Payment company, [1% for DuitNow QR](https://chip-in.asia/pricing) | RM0.10 | RM0.10 | RM0.10 |
+| We keep | RM0 | RM0 | RM0 |
+| **Reaches shelters** | **RM99** | **RM188** | **RM347** |
+
+**Every buying rate is our guess.** They come from other games, years ago, and not from a charity game or an album. The low case could still be too high. A real check of the size: [1.76% of players paid](https://www.pcgamer.com/proun-pirated-by-40-of-players-pay-what-you-want-model-did-pretty-badly-says-creator) for one small pay-what-you-want racing game.
+
+### Why RM10, and why it comes with lights
+| Something small, sold for charity | Price | What it raised |
+|---|---|---|
+| [Street art for a war game, War Child](https://gamedeveloper.com/design/11-bit-studios-has-raised-over-500k-for-war-child-through-charity-dlc) | [$0.99 to $19.99](https://store.steampowered.com/app/348040) | over $500,000 |
+| [An animal shelter inside a game](https://gamespress.com/Children-of-Morta-Paws-and-Claws-Charity-DLC-Hits-Massive-300K-Milesto), for Humane Society International. It also made players stronger, ours never does | [$3.99](https://www.gamereactor.eu/children-of-mortas-paws-and-claws-charity-dlc-has-raised-50000-for-humane-society-international/) | over $300,000 |
+| [A pink outfit in Overwatch](https://www.pcgamesn.com/overwatch/overwatch-pink-mercy-charity-skin), with T-shirts | $14.99 | $12.7 million |
+| [Chat stickers, typhoon relief](https://thenextweb.com/news/chat-app-line-has-raised-500000-by-selling-charitable-stickers-for-philippines-typhoon-victims) | about $1 | about $560,000 |
+| [Hand-drawn pet portraits for a shelter](https://www.philanthropy.com/news/wisc-humane-society-raises-12000-with-custom-portraits-of-donors-pets/) | $15 or more | over $12,000 |
+
+RM10 is about two dollars at the cautious RM5 a dollar used below, near the bottom of these prices. A local anchor: adopting a zoo animal in Malaysia [starts at RM25](https://www.lazada.com.my/products/-i900618872-s22159989961.html).
+
+**What this does and does not show.** People do pay a few dollars for something that only changes how a game looks, when the money goes to charity. All of these had a far bigger audience than ours. For a paid *season album* we found no sales figures at all, and the Premier League [emails season reviews for free](https://www.premierleague.com/news/4026855). So the lights are the part with evidence, and the album is our untested bet. That is why one payment gives both.
+
+**What would settle it:** one real season. Everyone can read the first pages free, so we would see how many go on to pay.
+
+## Lines for the animals: UNPROVEN, not in any total
+Once a week each team can write one true sentence for an animal. The rescuer checks it. If it is right, it goes on the animal's page and the sponsor adds RM2 (our guess) **from the same limit**. So lines never raise the most a sponsor can pay. They let an everyday action reach that limit sooner, and give the rescuer a better write-up for free. No sponsor has agreed to it.
+
 ## Sponsor per point: UNPROVEN
 The idea: a local business pays RM1 a point, up to RM800 a league. In our replays a league of six earns about 760 to 820 points a season, so one sponsored league would bring in **roughly RM760 to RM800**. Four sponsored leagues would beat the whole high case above.
 

@@ -1,13 +1,14 @@
 import {DurableObject} from 'cloudflare:workers'
 import base from './animals.json'
 import {worths} from './score.ts'
-import {clean,nameNo} from './names.ts'
+import {clean,nameNo,sentence} from './names.ts'
+import {album} from './album.ts'
 import * as L from './league.ts'
 import type {Animal,Ev,State} from './league.ts'
 
 const LETTERS='ABCDEFGHJKMNPQRSTUVWXYZ'                    // no I, L or O: they are misread
 const SHELTERS=['Rumah Kaki Kecil','Teduh Shelter','Lorong Paws']
-const SPONSOR={name:'Tembikar Café',perPoint:1,limit:800}   // made up, test money
+const SPONSOR={name:'Tembikar Café',perPoint:1,perLine:L.LINE.rm,limit:800}   // made up, test money
 const BOTS=['Kopi Club','Rain Dogs','Lorong United']
 const LATER='Ziggy,Ketupat,Minnie,Bola,Peanut,Cendol,Nala,Boba,Oscar,Lada,Tofu,Mochi,Rusty,Kiwi,Duku,Simba,Penny,Sambal,Loki,Bunga,Archie,Serai,Maggie,Pesto,Kicap,Ruby,Otto,Halia,Daisy,Cempedak,Finn,Popo,Willow,Bingka,Hugo,Lychee,Rosie,Acar,Jasper,Kunyit,Poppy,Dodol,Leo,Kerepek,Stella,Ondeh,Gus,Salak,Hazel,Laksa,Benji,Kuih,Molly,Rempah,Scout,Ubi,Lola,Petai,Murphy,Santan'.split(',')
 const rnd=()=>crypto.getRandomValues(new Uint32Array(1))[0]/2**32
@@ -35,6 +36,8 @@ export default{
     }
     const m=u.pathname.match(/^\/api\/league\/([A-Z]{4})$/)
     if(m){if(req.headers.get('upgrade')!=='websocket')return json({why:'This address is for the live game.'},426);return get('league:'+m[1]).fetch(req)}
+    const b=u.pathname.match(/^\/api\/album\/([A-Z]{4})\/([a-z0-9]{20})$/)
+    if(b){const x=await get('league:'+b[1]).album(b[2]);return x?json(x):json({why:'We can’t find that album. Check the link.'},404)}
     return json({why:'Not found.'},404)
   }
 }
@@ -49,7 +52,7 @@ export class League extends DurableObject<Env>{
       const r=q.exec<{v:number,s:string}>('select v,s from snap').toArray()[0];if(r){this.v=r.v;this.s=JSON.parse(r.s)}
     })
   }
-  tables(){const q=this.ctx.storage.sql;q.exec('create table if not exists events(v integer primary key,e text not null,at integer not null);create table if not exists done(id text primary key);create table if not exists keys(hash text primary key,who text not null);create table if not exists snap(one integer primary key,v integer,s text);create table if not exists knocks(at integer)')}
+  tables(){const q=this.ctx.storage.sql;q.exec('create table if not exists events(v integer primary key,e text not null,at integer not null);create table if not exists done(id text primary key);create table if not exists keys(hash text primary key,who text not null);create table if not exists snap(one integer primary key,v integer,s text);create table if not exists knocks(at integer);create table if not exists orders(id text primary key,p text not null,rm integer not null,state text not null,at integer not null);create table if not exists albums(k text primary key,p text not null)')}
   /** At most 20 new leagues an hour from one address. */
   knock(){const q=this.ctx.storage.sql,t=Date.now();q.exec('delete from knocks where at<?',t-36e5);if(q.exec<{n:number}>('select count(*) n from knocks').one().n>=+(this.env.LEAGUES_PER_HOUR??20))return false;q.exec('insert into knocks values(?)',t);this.ctx.storage.setAlarm(t+72e5);return true}
   async create(code:string,name:string,solo:boolean){
@@ -65,10 +68,31 @@ export class League extends DurableObject<Env>{
     let s=this.s;for(const e of events)s=L.apply(s,e)
     const from=this.v,q=this.ctx.storage.sql
     this.ctx.storage.transactionSync(()=>{let v=from;for(const e of events)q.exec('insert into events values(?,?,?)',++v,JSON.stringify(e),Date.now());if(id)q.exec('insert into done values(?)',id);q.exec('insert or replace into snap values(1,?,?)',v,JSON.stringify(s));this.v=v})
-    this.s=s;this.ctx.storage.setAlarm(Date.now()+60*864e5)
+    this.s=s;this.ctx.storage.setAlarm(Date.now()+(s!.players.some(p=>p.album)?365:60)*864e5)
     const m=JSON.stringify({t:'ev',from,e:events});for(const w of this.ctx.getWebSockets())try{w.send(m)}catch{}
   }
-  /** A league nobody touches for 60 days is deleted. */
+  /** A bought album, for anyone who has its link. The page gets the album only, not the league. */
+  album(k:string){const p=this.ctx.storage.sql.exec<{p:string}>('select p from albums where k=?',k).toArray()[0]?.p;return this.s&&p&&L.player(this.s,p)?.album?album(this.s,p):null}
+  link(p?:string){return p?this.ctx.storage.sql.exec<{k:string}>('select k from albums where p=?',p).toArray()[0]?.k??null:null}
+  /** The test bank. An order is opened at the price shown, then approved or declined. Only an approved order writes to the league, and only once. */
+  bank(m:any,p:string,id:string){
+    const s=this.s!,q=this.ctx.storage.sql
+    if(m.t==='order'){
+      if(L.player(s,p)!.album)throw Error('You already have this album.')
+      if(m.rm!==L.ALBUM.rm)throw Error('The price has changed. Please open the album again.')
+      if(q.exec<{n:number}>('select count(*) n from orders where p=? and at>?',p,Date.now()-36e5).one().n>=20)throw Error('That’s a lot of tries. Please wait an hour.')
+      const order=secret();q.exec("insert into orders values(?,?,?,'open',?)",order,p,L.ALBUM.rm,Date.now());return{order}
+    }
+    const o=q.exec<{rm:number,state:string,at:number}>('select rm,state,at from orders where id=? and p=?',String(m.order),p).toArray()[0]
+    if(!o)throw Error('We can’t find that payment.')
+    if(o.state==='paid')return{album:this.link(p)}
+    if(o.state!=='open'||Date.now()-o.at>9e5)throw Error('That payment has closed. Nothing was taken. Please start again.')
+    if(m.yes!==true){q.exec("update orders set state='declined' where id=?",String(m.order));return{declined:true}}
+    const e=L.album(s,p,'r'+(this.v+1)),k=secret()
+    this.ctx.storage.transactionSync(()=>{q.exec("update orders set state='paid' where id=?",String(m.order));q.exec('insert into albums values(?,?)',k,p)})
+    this.commit([e],id);return{album:k}
+  }
+  /** A league nobody touches for 60 days is deleted. One with an album in it is kept for a year. */
   async alarm(){for(const w of this.ctx.getWebSockets())w.close(1000,'closed');await this.ctx.storage.deleteAll();this.tables();this.s=null;this.v=0}
   async fetch(_:Request){
     if(!this.s)return json({why:'No league has that code.'},404)
@@ -85,7 +109,7 @@ export class League extends DurableObject<Env>{
     if(!this.s||typeof m!=='object'||!m)return
     if(m.t==='hello'){
       if(typeof m.key==='string'){const h=await hash(m.key),k=this.ctx.storage.sql.exec<{who:string}>('select who from keys where hash=?',h).toArray()[0]?.who;if(k==='rescuer')who.r=true;else if(k)who.p=k}
-      w.serializeAttachment(who);return say({t:'state',v:this.v,s:this.s,me:who.p??null,rescuer:!!who.r})
+      w.serializeAttachment(who);return say({t:'state',v:this.v,s:this.s,me:who.p??null,rescuer:!!who.r,album:this.link(who.p)})
     }
     if(m.t==='ping')return say({t:'pong'})
     const id=m.id;if(typeof id!=='string'||!/^[\w-]{8,40}$/.test(id))return
@@ -101,12 +125,13 @@ export class League extends DurableObject<Env>{
         const p='p'+(s.players.length+1);this.ctx.storage.sql.exec('insert into keys values(?,?)',h,p);who.p=p;w.serializeAttachment(who)
         this.commit([{t:'join',id:p,name,squad:f.slice(0,L.SQUAD),extra:f.slice(L.SQUAD,3*L.SQUAD)}],id);return say({t:'ok',id,me:p,token})
       }
+      if(m.t==='order'||m.t==='pay'){if(!who.p)throw Error('Join the league first.');return say({t:'ok',id,...this.bank(m,who.p,id)})}
       this.commit(this.decide(m,who),id);w.serializeAttachment(who);say({t:'ok',id})
     }catch(x){say({t:'no',id,why:x instanceof Error?x.message:'That didn’t work.'})}
   }
   decide(m:any,who:Who):Ev[]{
     const s=this.s!,me=who.p,r='r'+(this.v+1)
-    if(m.t==='pick'||m.t==='squad'||m.t==='cap'||m.t==='star'||m.t==='gift'||m.t==='clock'){if(!me)throw Error('Join the league first.');if(L.over(s))throw Error('This season is over.')}
+    if(m.t==='pick'||m.t==='squad'||m.t==='cap'||m.t==='star'||m.t==='gift'||m.t==='clock'||m.t==='line'||m.t==='cheer'){if(!me)throw Error('Join the league first.');if(L.over(s))throw Error('This season is over.')}
     switch(m.t){
       case'pick':return[L.pick(s,me!,m.slot,String(m.a))]
       case'squad':return[L.squad(s,me!,m.way)]
@@ -121,10 +146,14 @@ export class League extends DurableObject<Env>{
         if((who.met??0)>=5)throw Error('That’s plenty for one visit.')
         const k=`meet:${a.id}:${a.from}:${m.guest}`,q=this.ctx.storage.sql;if(q.exec('select 1 from done where id=?',k).toArray().length)return[]
         q.exec('insert into done values(?)',k);who.met=(who.met??0)+1;return[{t:'meet',a:a.id,p:null}]}
-      case'home':case'back':case'new':break
+      case'line':{const text=sentence(m.text,L.LINE.max);if(text.length<L.LINE.min)throw Error(text||!String(m.text??'').trim()?`A line needs at least ${L.LINE.min} letters.`:'That line can’t be used here. No links, numbers to call or rude words, please.');return[L.line(s,me!,String(m.a),text,'w'+(this.v+1))]}
+      case'cheer':return L.cheer(s,String(m.line),me!)
+      case'cover':{const p=me&&L.player(s,me);if(!p||!p.album)throw Error('The album comes first.');const a=s.animals[String(m.a)];if(!a?.holds.some(h=>h.p===me))throw Error('Pick someone from your own squad.');const words=sentence(m.words,80);if(!words&&String(m.words??'').trim())throw Error('Those words can’t be used here. Please try others.');return[{t:'cover',p:p.id,a:a.id,words}]}
+      case'home':case'back':case'new':case'said':break
       default:throw Error('We don’t know that button.')
     }
     if(!who.r)throw Error('Only the rescuer’s link can do that.')
+    if(m.t==='said')return L.said(s,String(m.line),m.ok===true,r)
     if(m.t==='home'&&s.receipts.filter(x=>x.kind==='home'&&(x.on??x.day)===s.day).length>=L.HOMES_A_DAY)throw Error('Ten homes in one day is a lot. The next ones can be marked tomorrow.')
     if(m.t==='home')return[L.home(s,String(m.a),m.day,r)]
     if(m.t==='back'){const a=s.animals[String(m.a)];if(!a||a.home===undefined)throw Error('That animal isn’t marked as home.');return[{t:'back',a:a.id,why:m.why==='mistake'?'mistake':'back'}]}

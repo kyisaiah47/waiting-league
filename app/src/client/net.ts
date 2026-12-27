@@ -1,14 +1,16 @@
 import {useEffect,useState} from 'preact/hooks'
 import {apply} from '../league.ts'
 import type {Ev,State} from '../league.ts'
-export type View={s:State|null,me:string|null,rescuer:boolean,up:boolean,gone:string,busy:boolean}
+export type View={s:State|null,me:string|null,rescuer:boolean,up:boolean,gone:string,busy:boolean,album:string|null}
 const uid=()=>crypto.randomUUID()
 export const keep={get:(k:string)=>{try{return localStorage.getItem('wl:'+k)}catch{return null}},set:(k:string,v:string)=>{try{localStorage.setItem('wl:'+k,v)}catch{}}}
 /** One live league. Every page applies the server's events in order and asks for a fresh copy if one is missing. */
 export class Live{
-  v:View={s:null,me:null,rescuer:false,up:false,gone:'',busy:false};n=-1;ws?:WebSocket;tries=0;wait=new Map<string,{ok:(m:any)=>void,no:(e:Error)=>void,m:any}>();subs=new Set<()=>void>();heard=new Set<(e:Ev,before:State,after:State)=>void>();queue:Ev[]=[];timer=0;shut=false;beat=0;seen=0
+  v:View={s:null,me:null,rescuer:false,up:false,gone:'',busy:false,album:null};n=-1;ws?:WebSocket;tries=0;wait=new Map<string,{ok:(m:any)=>void,no:(e:Error)=>void,m:any}>();subs=new Set<()=>void>();heard=new Set<(e:Ev,before:State,after:State)=>void>();queue:Ev[]=[];timer=0;shut=false;beat=0;seen=0
   code:string;key:string|null
-  constructor(code:string,key:string|null){this.code=code;this.key=key;this.open();this.beat=setInterval(()=>{if(this.ws?.readyState===1){if(this.seen&&Date.now()-this.seen>45e3)this.ws.close();else this.ws.send('{"t":"ping"}')}},20e3) as any;addEventListener('online',this.now);document.addEventListener('visibilitychange',this.now)}
+  constructor(code:string,key:string|null){this.code=code;this.key=key;this.open();this.beat=setInterval(this.pulse,20e3) as any;addEventListener('online',this.now);document.addEventListener('visibilitychange',this.now)}
+  /** A connection can die without saying so. If a ping gets no answer in 6 seconds, drop it and open a new one. */
+  pulse=()=>{const w=this.ws,at=Date.now();if(w?.readyState!==1)return;w.send('{"t":"ping"}');setTimeout(()=>{if(w!==this.ws||this.shut||this.seen>=at)return;this.ws=undefined;w.onmessage=w.onclose=null;w.close();this.set({up:false});this.open()},6e3)}
   now=()=>{if(!this.shut&&document.visibilityState==='visible'&&this.ws&&this.ws.readyState>1){this.tries=0;this.open()}}
   set(p:Partial<View>){this.v={...this.v,...p};this.subs.forEach(f=>f())}
   async open(){
@@ -23,7 +25,7 @@ export class Live{
       setTimeout(()=>this.open(),Math.min(8000,400*2**this.tries++)*(.7+Math.random()*.6))}
   }
   hear(m:any){
-    if(m.t==='state'){clearTimeout(this.timer);this.timer=0;this.queue=[];this.n=m.v;this.tries=0;this.set({s:m.s,me:m.me,rescuer:m.rescuer,up:true,busy:false});for(const x of this.wait.values())this.ws!.send(JSON.stringify(x.m));return}
+    if(m.t==='state'){clearTimeout(this.timer);this.timer=0;this.queue=[];this.n=m.v;this.tries=0;this.set({s:m.s,me:m.me,rescuer:m.rescuer,album:m.album??null,up:true,busy:false});for(const x of this.wait.values())this.ws!.send(JSON.stringify(x.m));return}
     if(m.t==='ok'){const w=this.wait.get(m.id);this.wait.delete(m.id);w?.ok(m);return}
     if(m.t==='no'){const w=this.wait.get(m.id);this.wait.delete(m.id);w?.no(Error(m.why));return}
     if(m.t==='ev'){if(m.from!==this.n)return this.ws!.send(JSON.stringify({t:'hello',key:this.key??undefined}));this.n+=m.e.length;this.queue.push(...m.e);if(!this.timer)this.play()}

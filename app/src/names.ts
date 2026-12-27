@@ -6,3 +6,9 @@ export function clean(x:unknown,max=18){
   const s=String(x??'').normalize('NFKC').replace(/[^\p{L}\p{M}\p{N} '’&.!-]/gu,'').replace(/\s+/g,' ').trim().slice(0,max).trim()
   return s.length<2||ANY.test(s.replace(/[^\p{L}]/gu,''))||WORD.test(s)||/\w\.\w{2,}/.test(s)||(s.match(/\p{N}/gu)??[]).length>4?'':s   // more than four digits could be a phone number
 }
+
+/** Cleans one typed sentence. Returns '' when it can't be used: rude words, links, @names or anything like a phone number. */
+export function sentence(x:unknown,max=90){
+  const raw=String(x??'').normalize('NFKC'),s=raw.replace(/[^\p{L}\p{M}\p{N} '’&.,!?:;()-]/gu,'').replace(/\s+/g,' ').trim().slice(0,max).trim()
+  return !s||/[@#<>/\\]|www|https?:/i.test(raw)||ANY.test(s.replace(/[^\p{L}]/gu,''))||WORD.test(s)||/\p{L}\.\p{L}{2,}/u.test(s)||(s.match(/\p{N}/gu)??[]).length>4?'':s
+}

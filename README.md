@@ -15,6 +15,8 @@ npm run dev        # http://localhost:8797
 ```
 Try it with friends: start a league, share the code, and open the rescuer's page on another phone.
 
+**Two more ways to raise money, both with test payments:** a player writes one true line for an animal, the rescuer approves it, and the sponsor pays RM2. And the season album, RM10, a keepsake of your own squad to keep, share and print. RM9.90 reaches the shelters. Neither changes a single point.
+
 ## How it fits together
 | Part | What it does |
 |---|---|
@@ -22,6 +24,8 @@ Try it with friends: start a league, share the code, and open the rescuer's page
 | `app/src/score.ts` | Turns a listing into points and plain reasons. No outside AI service |
 | `app/src/worker.ts` | One small live server per league (Cloudflare Durable Object) |
 | `app/src/client/` | The game and the rescuer's page |
+| `app/src/album.ts`, `app/src/client/album.tsx` | The season album: its pages, its price and what reaches shelters |
+| `app/check/album.mjs` | Buys, opens and checks an album, and that a wrong key opens nothing |
 | `app/check/live.mjs` | Six players and a rescuer in one league, checked for the same result on every screen |
 | `app/check/record.mjs` | Films three separate browsers in one league |
 | `ml/` | Training, fairness, cheating, choices and replay checks, and the search for fairer points |
@@ -40,4 +44,4 @@ EXPERT=edge.npz python ml/choices.py train.csv points.npz choices.json 1000
 Every animal is tested by a model that never saw it or its rescuer. See [RESULTS.md](RESULTS.md) for the numbers, including what did not work, [notebook/search.md](notebook/search.md) for the search that we did not ship, and [MONEY.md](MONEY.md) for the money and its sources.
 
 ## Credits
-Model data: PetFinder.my, through the Kaggle contest. Code: Apache 2.0. Text: CC BY 4.0. Fonts: Gabarito and Atkinson Hyperlegible Next, both OFL.
+Pictures and movement: made with OpenAI Codex. Every animal in them is made up. Model data: PetFinder.my, through the Kaggle contest. Code: Apache 2.0. Text: CC BY 4.0. Fonts: Gabarito and Atkinson Hyperlegible Next, both OFL.

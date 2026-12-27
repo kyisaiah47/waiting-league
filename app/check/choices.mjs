@@ -11,6 +11,7 @@ await Promise.all([['p',390,844,2],['s',360,640,2],['d',1440,900,1]].filter(x=>!
   for(let i=0;i<60&&!await p.locator('.stepin').count();i++){await p.locator('.tick button').first().click();await p.waitForTimeout(250);await p.waitForFunction(()=>!document.querySelector('.tick button').disabled);await p.waitForTimeout(80)}
   await p.waitForTimeout(2600);await shot('5-home',1);ok(await p.locator('.offer').count()===2,k+' two step forward');ok(await p.locator('.photo .arm').count()===1||await p.locator('.stepin').count(),k+' still a captain')
   const first=await p.locator('.offer').first().locator('> b').textContent();await p.locator('.offer').first().click();await p.waitForTimeout(1500);ok((await names()).some(n=>n.endsWith(first)),k+' the chosen one joins');await shot('6-joined')
+  while(await p.locator('.offer').count()){await p.locator('.offer').first().click();await p.waitForTimeout(1500)}   // two homes on one day
   for(let i=0;i<2;i++){await p.locator('.give .plain').last().click();await p.waitForTimeout(500);if(!await p.locator('.home .give').count())break}
   await shot('7-gift',1);await p.locator('.tabs button',{hasText:'Pot'}).click();await p.waitForTimeout(400);await shot('8-pot',1)}))
 await b.close();console.log(bad.length?bad.join('\n'):'ALL OK');process.exit(bad.length?1:0)

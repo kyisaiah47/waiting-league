@@ -5,12 +5,14 @@ export type Hold={p:string,from:number,to?:number}
 export type Animal={id:string,name:string,look:string,sprite:number,flip?:boolean,f:number[],waited:number,from:number,shelter:number,worth:number[],home?:number,holds:Hold[],typed?:boolean,meets?:string[],guests?:number}
 export type Slot={a:string|null,was?:string}
 /** `since`, `dealt` and `extra` are for choosing the opening squad; `caps` says who wore the captain's armband on which days. */
-export type Player={id:string,name:string,bot?:boolean,points:number,homes:number,slots:Slot[],stars:string[],since?:number,dealt?:string[],extra?:string[],way?:Way,caps?:{a:string,from:number,to?:number}[]}
+export type Player={id:string,name:string,bot?:boolean,points:number,homes:number,slots:Slot[],stars:string[],since?:number,dealt?:string[],extra?:string[],way?:Way,caps?:{a:string,from:number,to?:number}[],album?:{day:number,a?:string,words?:string}}
 export type Way='dealt'|'soon'|'long'
-export type Receipt={id:string,kind:'home'|'gift',a?:string,name?:string,p?:string,pts:number,rm:number,full?:number,x2?:boolean,day:number,undone?:'back'|'mistake',on?:number}
-export type News={n:number,day:number,k:'home'|'worth'|'back'|'mistake'|'join'|'new'|'gift'|'pick'|'jab',a?:string,p?:string,pts?:number,rm?:number,x2?:boolean}
-export type Sponsor={name:string,perPoint:number,limit:number}
-export type State={code:string,name:string,host:string,solo:boolean,day:number,sponsor:Sponsor,shelters:string[],animals:Record<string,Animal>,players:Player[],receipts:Receipt[],news:News[],n:number}
+export type Receipt={id:string,kind:'home'|'gift'|'album'|'line',a?:string,name?:string,p?:string,pts:number,rm:number,full?:number,x2?:boolean,day:number,undone?:'back'|'mistake',on?:number,paid?:number,line?:string}
+export type News={n:number,day:number,k:'home'|'worth'|'back'|'mistake'|'join'|'new'|'gift'|'pick'|'jab'|'line',a?:string,p?:string,pts?:number,rm?:number,x2?:boolean}
+/** One sentence a team wrote for an animal. Nobody but the rescuer sees it until `ok`. */
+export type Words={id:string,a:string,p:string,text:string,day:number,ok?:boolean,cheers:string[]}
+export type Sponsor={name:string,perPoint:number,limit:number,perLine?:number}
+export type State={code:string,name:string,host:string,solo:boolean,day:number,sponsor:Sponsor,shelters:string[],animals:Record<string,Animal>,players:Player[],receipts:Receipt[],news:News[],n:number,lines?:Words[]}
 export type Ev=
  |{t:'open',code:string,name:string,host:string,solo:boolean,sponsor:Sponsor,shelters:string[],animals:Animal[]}
  |{t:'join',id:string,name:string,bot?:boolean,squad:string[],extra?:string[]}
@@ -24,6 +26,11 @@ export type Ev=
  |{t:'new',animal:Animal}
  |{t:'meet',a:string,p:string|null}
  |{t:'gift',p:string,rm:number,r:string,a?:string}
+ |{t:'line',id:string,p:string,a:string,text:string}
+ |{t:'said',id:string,ok:boolean,rm:number,r:string}
+ |{t:'cheer',id:string,p:string}
+ |{t:'album',p:string,paid:number,rm:number,r:string}
+ |{t:'cover',p:string,a:string,words:string}
 export const waitedDays=(a:Animal,day:number)=>a.waited+day-a.from
 export const worthOn=(a:Animal,day:number)=>a.worth[stageOf(waitedDays(a,day))]
 export const player=(s:State,id:string)=>s.players.find(p=>p.id===id)
@@ -31,16 +38,27 @@ export const player=(s:State,id:string)=>s.players.find(p=>p.id===id)
 export const owner=(s:State,a:string)=>s.players.find(p=>p.slots.some(x=>x.a===a))
 /** Whose squad it counted for on a given day. */
 export const holder=(a:Animal,day:number)=>a.holds.find(h=>h.from<=day&&(h.to===undefined||h.to>=day))?.p??null
-export const sponsored=(s:State)=>s.receipts.reduce((t,r)=>t+(r.kind==='home'&&!r.undone?r.rm:0),0)
+export const sponsored=(s:State)=>s.receipts.reduce((t,r)=>t+(ofSponsor(r)&&!r.undone?r.rm:0),0)
+const ofSponsor=(r:Receipt)=>r.kind==='home'||r.kind==='line'
 /** Sponsor money waits 14 days before a shelter can be paid, in case the animal comes back or the home was never real.
  *  The wait starts on the day it was marked, so a backdated home can't skip it. */
 export const HOLD=14,HOMES_A_DAY=10
 export const holdLeft=(s:State,r:Receipt)=>Math.max(0,HOLD-(s.day-(r.on??r.day)))
-export const ready=(s:State)=>s.receipts.reduce((t,r)=>t+(r.kind==='home'&&!r.undone&&!holdLeft(s,r)?r.rm:0),0)
+export const ready=(s:State)=>s.receipts.reduce((t,r)=>t+(ofSponsor(r)&&!r.undone&&!holdLeft(s,r)?r.rm:0),0)
 export const gifts=(s:State)=>s.receipts.reduce((t,r)=>t+(r.kind==='gift'?r.rm:0),0)
 /** League members who asked to meet an animal, each team once. Taps from a shared link can be faked, so they are kept apart in `guests` and move nothing. Neither touches points. */
 export const asked=(a:Animal)=>a.meets?.length??0
-export const pot=(s:State)=>sponsored(s)+gifts(s)
+export const albums=(s:State)=>s.receipts.reduce((t,r)=>t+(r.kind==='album'?r.rm:0),0)
+export const pot=(s:State)=>sponsored(s)+gifts(s)+albums(s)
+/** The season album: what a player pays, what the bank keeps, and the rest, which all goes to the shelters. */
+export const ALBUM={rm:10,fee:.1}
+/** One line a team a week, and three tries. The sponsor pays a little for a line the rescuer says is true. */
+export const LINE={min:12,max:90,week:7,tries:3,rm:2}
+export const lines=(s:State)=>s.lines??[]
+export const lineFor=(s:State,a:string)=>lines(s).find(l=>l.a===a&&l.ok)
+/** Why this team can't write a line now, or ''. */
+export const lineNo=(s:State,p:string,a?:string)=>{const mine=lines(s).filter(l=>l.p===p&&s.day-l.day<LINE.week),x=mine.find(l=>l.ok!==false)
+  return over(s)?'This season is over.':x?`Your next line opens on day ${x.day+LINE.week}.`:mine.length>=LINE.tries?'That’s enough tries for this week.':a&&lines(s).some(l=>l.a===a&&l.ok!==false)?`${s.animals[a].name} already has a line${lineFor(s,a)?'':' waiting for the rescuer'}.`:''}
 export const table=(s:State)=>[...s.players].sort((a,b)=>b.points-a.points||b.homes-a.homes||a.name.localeCompare(b.name))
 export const place=(s:State,id:string)=>1+s.players.filter(p=>p.points>player(s,id)!.points).length
 export const free=(s:State)=>{const held=new Set(s.players.flatMap(p=>p.slots.map(x=>x.a)));return Object.values(s.animals).filter(a=>a.home===undefined&&!held.has(a.id))}
@@ -78,6 +96,13 @@ export function apply(s:State|null,e:Ev):State{
     case'new':s.animals[e.animal.id]=e.animal;if(e.animal.typed)news({k:'new',a:e.animal.id});break
     case'meet':{const a=s.animals[e.a];if(!e.p)a.guests=(a.guests??0)+1;else if(!a.meets?.includes(e.p))a.meets=[...a.meets??[],e.p];break}
     case'gift':{const b=jabs(s);s.receipts.unshift({id:e.r,kind:'gift',p:e.p,pts:0,rm:e.rm,day:s.day,...(e.a&&{a:e.a})});news({k:'gift',p:e.p,rm:e.rm,...(e.a&&{a:e.a})});if(jabs(s)>b)news({k:'jab',p:e.p,pts:jabs(s)});break}
+    case'line':(s.lines??=[]).push({id:e.id,a:e.a,p:e.p,text:e.text,day:s.day,cheers:[]});break
+    case'said':{const l=s.lines!.find(l=>l.id===e.id)!,old=s.receipts.find(r=>r.line===l.id&&!r.undone);l.ok=e.ok
+      if(e.ok){s.receipts.unshift({id:e.r,kind:'line',a:l.a,p:l.p,pts:0,rm:e.rm,day:s.day,line:l.id});news({k:'line',a:l.a,p:l.p,rm:e.rm})}
+      else{if(old)old.undone='mistake';s.news=s.news.filter(n=>!(n.k==='line'&&n.a===l.a&&n.p===l.p))}break}
+    case'cheer':{const l=s.lines!.find(l=>l.id===e.id)!;if(!l.cheers.includes(e.p))l.cheers.push(e.p);break}
+    case'album':player(s,e.p)!.album={day:s.day};s.receipts.unshift({id:e.r,kind:'album',p:e.p,pts:0,rm:e.rm,paid:e.paid,day:s.day});break
+    case'cover':{const b=player(s,e.p)!.album!;b.a=e.a;b.words=e.words;break}
   }
   return s
 }
@@ -138,3 +163,28 @@ export function refill(s:State,rnd:()=>number):Ev[]{
 }
 /** Chance that an animal finds a home on one day, at the pace its points stand for. */
 export const chance=(a:Animal,day:number)=>1-Math.exp(-1/(7*worthOn(a,day)))
+
+const plain=(x:string)=>x.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
+/** A team's line for a waiting animal. `text` is already cleaned. */
+export function line(s:State,p:string,a:string,text:string,id:string):Ev{
+  const x=s.animals[a];if(!x||x.home!==undefined)throw Error('That animal isn’t waiting any more.')
+  const no=lineNo(s,p,a);if(no)throw Error(no)
+  if(new Set(text.toLowerCase().match(/\p{L}{2,}/gu)??[]).size<3)throw Error('Please write a few real words.')
+  if(lines(s).some(l=>plain(l.text)===plain(text)))throw Error('Someone already wrote that line. Try your own words.')
+  return{t:'line',id,p,a,text}
+}
+/** The rescuer says whether a line is true and kind. Yes pays once. No later takes it back. */
+export function said(s:State,id:string,ok:boolean,r:string):Ev[]{
+  const l=lines(s).find(l=>l.id===id);if(!l)throw Error('We can’t find that line.')
+  if(l.ok===ok||(l.ok===false&&ok))throw Error('That line is already answered.')
+  return[{t:'said',id,ok,rm:ok?Math.min(s.sponsor.perLine??0,Math.max(0,cents(s.sponsor.limit-sponsored(s)))):0,r}]
+}
+export function cheer(s:State,id:string,p:string):Ev[]{
+  const l=lines(s).find(l=>l.id===id&&l.ok);if(!l)throw Error('That line isn’t up any more.')
+  if(l.p===p)throw Error('That one is yours. Cheer for someone else’s.')
+  return l.cheers.includes(p)?[]:[{t:'cheer',id,p}]
+}
+export function album(s:State,p:string,r:string):Ev{
+  if(player(s,p)!.album)throw Error('You already have this album.')
+  return{t:'album',p,paid:ALBUM.rm,rm:cents(ALBUM.rm-ALBUM.fee),r}
+}

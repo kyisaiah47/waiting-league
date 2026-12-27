@@ -7,6 +7,7 @@ const [me,r,d]=await Promise.all([pg({width:390,height:844},'/l/'+L.code,['wl:ke
 await me.waitForSelector('.photo .nm');await r.waitForSelector('.rows li')
 await r.waitForTimeout(500);await r.screenshot({path:out+'/r-1.png'});await d.screenshot({path:out+'/r-d1.png'})
 const name=await me.locator('.photo .nm').nth(5).textContent()
+await r.locator('#find').fill(name);   // the list shows the first animals only, so look the name up as a rescuer would
 const row=r.locator('.rows li',{hasText:name}).first();await row.locator('button').first().click();await r.waitForTimeout(400);await r.screenshot({path:out+'/r-2.png'})
 const go=r.locator('dialog[open] button.big, .rows button.big').first();if(await go.count())await go.click()
 await me.waitForTimeout(500);await me.screenshot({path:out+'/r-3.png'});await me.waitForTimeout(700);await me.screenshot({path:out+'/r-4.png'});await me.waitForTimeout(2000);await me.screenshot({path:out+'/r-5.png'})

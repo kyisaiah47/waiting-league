@@ -59,6 +59,7 @@ export const Line=({n,s,me,open}:{n:State['news'][number],s:State,me:string|null
     :n.k==='new'?[`${a!.name} just got listed`,`Worth ${worthOn(a!,s.day)}, open to every squad`]
     :n.k==='pick'?[`${a!.name} joined ${team}`,'Stepped in for an animal that went home']
     :n.k==='gift'?[`${mine?'You':p!.name} gave ${rm(n.rm!)}`,a?`In ${a.name}’s name, towards a vaccination (test)`:'Towards a vaccination (test)']
+    :n.k==='line'?[`${a!.name} has a line now`,`${mine?'You':p!.name} wrote it${n.rm?`. ${rm(n.rm)} for the pot (test)`:''}`]
     :n.k==='jab'?['One vaccination paid for',`Number ${n.pts} from this league. ${mine?'You':p!.name} finished it (test)`]:[`${p!.name} joined the league`,'With a squad of 11']
   return <li class={'line '+n.k+(mine?' mine':'')}><button disabled={!a} onClick={()=>a&&open(a.id)}>{a?<Face a={a}/>:<i class={'mark '+n.k}>{n.k==='gift'||n.k==='jab'?'RM':p?.name.slice(0,1)}</i>}<span><b>{head}</b><small>{sub}</small></span>{n.k==='home'&&p&&<Tag n={n.pts!*(n.x2?2:1)}/>}<time>{n.day===s.day?'Today':n.day===s.day-1?'Yesterday':`Day ${n.day}`}</time></button></li>
 }

@@ -63,8 +63,8 @@ export function Park({s,p,live,open,mine,how,over}:{over?:boolean,s:State,p:Play
     return()=>{stop=true;seen?.disconnect();motion.current?.destroy();motion.current=null;setAlive(false)}},[p.id])
   const squad=p.slots.map(x=>x.a).join();useLayoutEffect(()=>{place()},[squad,tall,wide])
   const line=lineUp(s,p,tall,fm),cap=captain(p)
-  return <div ref={park} class={'park'+(alive?' alive':door?' door-open':'')}>
-    <picture><source srcset="/art/pitch-wide.webp" media="(min-width:940px)"/><img class="pitch" src="/art/pitch-tall.webp" alt=""/></picture>
+  return <div ref={park} class={(p.album?'lit ':'')+'park'+(alive?' alive':door?' door-open':'')}>
+    <picture><source srcset={`/art/${p.album?"evening":"pitch"}-wide.webp`} media="(min-width:940px)"/><img class="pitch" src={`/art/${p.album?"evening":"pitch"}-tall.webp`} alt=""/></picture>
     <div class="stage" ref={stage}/>
     <div class="photo pics-only" aria-hidden="true">{p.slots.map((x,i)=>{const {x:X,flip}=line[i],a=x.a?{...s.animals[x.a],flip}:null,[Y,Z]=FEET[i];return a&&<div class="at" key={a.id} style={{...at(a,X),top:Y+'%','--z':Z,'--d':(i*37%11)/4+'s',zIndex:Math.round(Y)}}><span class="body"><Sprite a={a}/></span></div>})}
       {runs.filter(r=>!r.to).map(r=><div key={'r'+r.key} class="at run" style={{...at(r.a,line[r.slot].x),top:FEET[r.slot][0]+'%','--z':FEET[r.slot][1]}}><Sprite a={r.a}/></div>)}</div>

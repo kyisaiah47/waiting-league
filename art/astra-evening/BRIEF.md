@@ -1,0 +1,7 @@
+You are making two pictures for a web game. Use your built-in image tool in EDIT mode (the plan's own, never an API key, never paid credits). Write only inside this folder. No sound, no internet, no other project. If something blocks an action, stop and report it.
+
+START FROM our two painted pitches: source-tall.png (1086x1448) and source-wide.png (1536x1024) in this folder. Our game draws animals and a swinging door on top of them by exact position, so the YELLOW DOOR, the house, the fence line, the grass edge and every big shape must stay in EXACTLY the same place and size. Only the light and small decorations change.
+
+CHANGE: the same place on a warm early evening. Sky goes soft peach to dusky blue with one or two first stars, long gentle light, a few strings of warm round paper lanterns and small bulbs hung high between the trees and the house, in the upper third only. The grass stays clearly green and the lower two thirds stay uncluttered and light enough that a black dog and a white cat both read well, and dark green text in the sky stays readable (keep the sky fairly light). Same gouache and coloured pencil hand. No people, animals, text or signs.
+
+Save evening-tall.png (1086x1448) and evening-wide.png (1536x1024). Compare each with its source by overlaying them: if the door moved by more than about 6 pixels, redo it, or paste the source door and its wall back in with a soft edge. Write NOTES.md with how far the door is off in each.
