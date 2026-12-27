@@ -52,4 +52,6 @@ export const Line=({n,s,me,open}:{n:State['news'][number],s:State,me:string|null
 }
 export const useWide=()=>{const q='(min-width:940px)',[w,set]=useState(matchMedia(q).matches);useEffect(()=>{const m=matchMedia(q),f=()=>set(m.matches);m.addEventListener('change',f);return()=>m.removeEventListener('change',f)},[]);return w}
 export const useBusy=():[boolean,string,(f:()=>Promise<any>)=>Promise<boolean>,(s:string)=>void]=>{const [b,set]=useState(false),[no,say]=useState('');return[b,no,async f=>{set(true);say('');try{await f();return true}catch(e){say((e as Error).message);return false}finally{set(false)}},say]}
+/** A long list, twelve at a time. */
+export const useSome=(step=12):[number,(all:number)=>Kids]=>{const [n,set]=useState(step);return[n,all=>all>n&&<button class="link" onClick={()=>set(n+3*step)}>Show more ({all-n})</button>]}
 export {holder,stageOf}

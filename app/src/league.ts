@@ -2,7 +2,7 @@
 import {stageOf} from './score.ts'
 export const SQUAD=11,MAX_TEAMS=6,SEASON=98
 export type Hold={p:string,from:number,to?:number}
-export type Animal={id:string,name:string,look:string,sprite:number,flip?:boolean,f:number[],waited:number,from:number,shelter:number,worth:number[],home?:number,holds:Hold[],typed?:boolean}
+export type Animal={id:string,name:string,look:string,sprite:number,flip?:boolean,f:number[],waited:number,from:number,shelter:number,worth:number[],home?:number,holds:Hold[],typed?:boolean,meets?:string[],guests?:number}
 export type Slot={a:string|null,was?:string}
 /** `since`, `dealt` and `extra` are for choosing the opening squad; `caps` says who wore the captain's armband on which days. */
 export type Player={id:string,name:string,bot?:boolean,points:number,homes:number,slots:Slot[],stars:string[],since?:number,dealt?:string[],extra?:string[],way?:Way,caps?:{a:string,from:number,to?:number}[]}
@@ -22,6 +22,7 @@ export type Ev=
  |{t:'home',a:string,day:number,p:string|null,pts:number,rm:number,full:number,x2?:boolean,r:string}
  |{t:'back',a:string,why:'back'|'mistake'}
  |{t:'new',animal:Animal}
+ |{t:'meet',a:string,p:string|null}
  |{t:'gift',p:string,rm:number,r:string,a?:string}
 export const waitedDays=(a:Animal,day:number)=>a.waited+day-a.from
 export const worthOn=(a:Animal,day:number)=>a.worth[stageOf(waitedDays(a,day))]
@@ -37,6 +38,8 @@ export const HOLD=14,HOMES_A_DAY=10
 export const holdLeft=(s:State,r:Receipt)=>Math.max(0,HOLD-(s.day-(r.on??r.day)))
 export const ready=(s:State)=>s.receipts.reduce((t,r)=>t+(r.kind==='home'&&!r.undone&&!holdLeft(s,r)?r.rm:0),0)
 export const gifts=(s:State)=>s.receipts.reduce((t,r)=>t+(r.kind==='gift'?r.rm:0),0)
+/** People who asked to meet an animal: each team once, plus visitors from a shared link. It never touches points. */
+export const asked=(a:Animal)=>(a.meets?.length??0)+(a.guests??0)
 export const pot=(s:State)=>sponsored(s)+gifts(s)
 export const table=(s:State)=>[...s.players].sort((a,b)=>b.points-a.points||b.homes-a.homes||a.name.localeCompare(b.name))
 export const place=(s:State,id:string)=>1+s.players.filter(p=>p.points>player(s,id)!.points).length
@@ -69,10 +72,11 @@ export function apply(s:State|null,e:Ev):State{
       const p=e.p&&player(s,e.p);if(p){p.points+=e.pts*(e.x2?2:1);p.homes++}
       s.receipts.unshift({id:e.r,kind:'home',a:a.id,p:e.p??undefined,pts:p?e.pts:0,rm:e.rm,full:e.full,...(e.x2&&{x2:true}),day:e.day,...(s.day!==e.day&&{on:s.day})});news({k:'home',a:a.id,p:e.p??undefined,pts:e.pts,rm:e.rm,...(e.x2&&{x2:true})});break}
     case'back':{const a=s.animals[e.a],r=s.receipts.find(r=>r.kind==='home'&&r.a===a.id&&!r.undone)!;r.undone=e.why;const p=r.p&&player(s,r.p);if(p){p.points-=r.pts*(r.x2?2:1);p.homes--}
-      delete a.home;if(e.why==='back'){a.waited=0;a.from=s.day}
+      delete a.home;if(e.why==='back'){a.waited=0;a.from=s.day;delete a.meets;delete a.guests}
       for(const q of s.players)for(const x of q.slots)if(!x.a&&x.was===a.id){x.was=undefined;if(e.why==='mistake'){x.a=a.id;a.holds.push({p:q.id,from:Math.min(s.day,r.day)});if(r.x2&&!captain(q))q.caps!.push({a:a.id,from:Math.min(s.day,r.day)})}}
       news({k:e.why,a:a.id,p:r.p,pts:r.pts,rm:r.rm,...(r.x2&&{x2:true})});break}
     case'new':s.animals[e.animal.id]=e.animal;if(e.animal.typed)news({k:'new',a:e.animal.id});break
+    case'meet':{const a=s.animals[e.a];if(!e.p)a.guests=(a.guests??0)+1;else if(!a.meets?.includes(e.p))a.meets=[...a.meets??[],e.p];break}
     case'gift':{const b=jabs(s);s.receipts.unshift({id:e.r,kind:'gift',p:e.p,pts:0,rm:e.rm,day:s.day,...(e.a&&{a:e.a})});news({k:'gift',p:e.p,rm:e.rm,...(e.a&&{a:e.a})});if(jabs(s)>b)news({k:'jab',p:e.p,pts:jabs(s)});break}
   }
   return s

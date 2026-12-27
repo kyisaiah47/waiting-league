@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict'
-import * as L from '../src/league.ts';import {clean} from '../src/names.ts';import type {State,Ev,Animal} from '../src/league.ts'
+import * as L from '../src/league.ts';import {clean,nameNo} from '../src/names.ts';import type {State,Ev,Animal} from '../src/league.ts'
 const an=(i:number,o:Partial<Animal>={}):Animal=>({id:'a'+i,name:'N'+i,look:'',sprite:i,f:[],waited:5,from:1,shelter:0,worth:[4,9,20],holds:[],...o})
 const ids=(a:number,n=11)=>Array.from({length:n},(_,i)=>'a'+(a+i))
 const make=(limit=800,per=1)=>[{t:'open',code:'ABCD',name:'x',host:'p1',solo:false,sponsor:{name:'S',perPoint:per,limit},shelters:['x','y','z'],animals:Array.from({length:40},(_,i)=>an(i))},{t:'join',id:'p1',name:'One',squad:ids(0)},{t:'join',id:'p2',name:'Two',squad:ids(11)}].reduce((s,e)=>L.apply(s,e as Ev),null as State|null)!
@@ -33,3 +33,5 @@ test('2,000 random moves: points and money always match the receipts',()=>{let s
   for(const p of s.players){assert.equal(p.points,s.receipts.filter(q=>q.p===p.id&&!q.undone).reduce((t,q)=>t+q.pts*(q.x2?2:1),0));assert.ok(p.points>=0);const c=L.captain(p);assert.ok(!c||p.slots.some(x=>x.a===c));assert.ok((p.caps??[]).filter(q=>q.to===undefined).length<=1)}
   assert.ok(L.sponsored(s)<=60);const held=s.players.flatMap(p=>p.slots.map(q=>q.a)).filter(Boolean);assert.equal(new Set(held).size,held.length);for(const h of held)assert.equal(s.animals[h!].home,undefined);for(const h of Object.values(s.animals))assert.ok(h.holds.filter(q=>q.to===undefined).length<=1)}})
 test('names',()=>{assert.equal(clean('  Grape   FC '),'Grape FC');assert.equal(clean('f u c k'),'');assert.equal(clean('visit evil.com'),'');assert.equal(clean('<b>Bob</b>'),'bBobb');assert.equal(clean('x'),'')})
+test('asking to meet an animal counts each team once, never touches points or money, and starts again if it comes back',()=>{let s=make();const pts=JSON.stringify(s.players);for(const p of ['p1','p1','p2',null])s=L.apply(s,{t:'meet',a:'a0',p});assert.equal(L.asked(s.animals.a0),3);assert.equal(JSON.stringify(s.players),pts);assert.equal(L.pot(s),0);s=H(s,'a0',1);s=L.apply(s,{t:'back',a:'a0',why:'back'});assert.equal(L.asked(s.animals.a0),0)})
+test('a refused name is never repeated in the reason',()=>{assert.match(nameNo('x','your team',18),/2 to 18/);assert.match(nameNo('shitty dog','the animal',14),/can’t be used/);assert.equal(clean('shitty dog',14),'')})

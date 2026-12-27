@@ -10,6 +10,8 @@ const mix=(a:number,b:number,t:number)=>a+(b-a)*t
 const cols=22,rows=24,count=(cols+1)*(rows+1),stride=15
 
 // Bind once in source pixels. Nearby bones compete for influence at the paws.
+/** A picture still on its way can already know its size, so its size alone is not enough to draw it. */
+const loaded=(i?:HTMLImageElement)=>!!i&&i.complete&&i.naturalWidth>0
 function bind(p:Pick<Pal,"rig">,running=false){
   const get=(key:string,x:number,y:number):Point=>p.rig?.[key]??[x,y]
   const [nx,ny]=get('neck',190,183),[mx,my]=get('nose',nx,125)
@@ -287,6 +289,8 @@ function renderer(canvas:HTMLCanvasElement){
         for(const key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE)
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
         gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)
+        // A picture that did not arrive is tried again on the next frame, never drawn as an empty box.
+        if(gl.getError()){gl.deleteTexture(tex);textures.delete(img);return}
       }else gl.bindTexture(gl.TEXTURE_2D,tex)
       for(let i=0;i<count;i++){
         const j=i*4,k=i*stride,m=mesh
@@ -449,9 +453,9 @@ export function createPark(host:HTMLElement,opts:{door:Door,reduced:boolean}){
             const arc=fresh?0:-Math.min(57,Math.abs(bx-ax)*.27,Math.abs(by-ay)*.21)
             const running=p.trot&&images.get(p.trot.src)
             // Commit at launch, never swap pictures halfway down the pitch.
-            if(t.turn===undefined&&clock>=t.start&&(home||running?.naturalWidth||time>=.075)){
+            if(t.turn===undefined&&clock>=t.start&&(home||loaded(running)||time>=.075)){
               const ready=(rig?:Trot['rig'])=>rig&&['left_eye','right_eye','nose','neck','left_front_paw','right_front_paw','tail_bottom'].every(k=>rig[k])
-              t.turn=ready(p.rig)&&p.trot&&ready(p.trot.rig)&&p.trot.rig.left_back_paw&&p.trot.rig.right_back_paw&&running?.naturalWidth?turn(p,p.trot,bx>ax?-1:1):null
+              t.turn=ready(p.rig)&&p.trot&&ready(p.trot.rig)&&p.trot.rig.left_back_paw&&p.trot.rig.right_back_paw&&loaded(running)?turn(p,p.trot,bx>ax?-1:1):null
             }
             const tr=t.turn
             const fromH=home?p.h:fresh?p.h*1.06:farH,toH=home?farH:p.h
@@ -467,7 +471,7 @@ export function createPark(host:HTMLElement,opts:{door:Door,reduced:boolean}){
             const position=route(u)
             alpha=1-enter
             x=position[0];y=position[1]-door.h*.19*enter;h=position[2]*(1-.3*enter)
-            if(tr&&running?.naturalWidth&&p.trot){
+            if(tr&&running&&loaded(running)&&p.trot){
               const distance=Math.hypot(bx-ax,by-ay)
               const cycles=Math.max(2.8*t.run,distance/(Math.sqrt(fromH*toH)*tr.z*.68))
               const beats=u*cycles*Math.PI*2
@@ -516,7 +520,7 @@ export function createPark(host:HTMLElement,opts:{door:Door,reduced:boolean}){
         wag=.19*Math.sin(z*11)*pulse((z%6)/1.55)+.27*Math.sin(reaction*16)*glad
       }
       const img=images.get(p.src)
-      if(img?.naturalWidth)list.push({img,action,front:t?.kind==='home'?1:0,x,y,h,sign,alpha,jump,mesh:a.mesh,tilt,ear,wag,look,stretch,step,lift,dx,dy})
+      if(img&&loaded(img))list.push({img,action,front:t?.kind==='home'?1:0,x,y,h,sign,alpha,jump,mesh:a.mesh,tilt,ear,wag,look,stretch,step,lift,dx,dy})
     }
     if(finished)prune()
     if(open!==lastDoor){c.clearRect(0,0,W+1,H+1);doorway(c,door,open);lastDoor=open}

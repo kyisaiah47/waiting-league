@@ -1,7 +1,7 @@
 import {DurableObject} from 'cloudflare:workers'
 import base from './animals.json'
 import {worths} from './score.ts'
-import {clean} from './names.ts'
+import {clean,nameNo} from './names.ts'
 import * as L from './league.ts'
 import type {Animal,Ev,State} from './league.ts'
 
@@ -28,7 +28,7 @@ export default{
     if(req.method==='POST'&&u.pathname==='/api/league'){
       const text=await req.text();if(text.length>500)return json({why:'That is too long.'},413)
       let b:any;try{b=JSON.parse(text)}catch{return json({why:'We couldn’t read that.'},400)}
-      const name=clean(b?.name);if(!name)return json({why:'Please pick another team name, 2 to 18 letters.'},400)
+      const name=clean(b?.name);if(!name)return json({why:nameNo(b?.name,'your team',18)},400)
       if(!await get('door:'+await hash(req.headers.get('cf-connecting-ip')??'local')).knock())return json({why:'That’s a lot of new leagues. Please wait an hour.'},429)
       for(let i=0;i<8;i++){const code=Array.from({length:4},()=>LETTERS[Math.floor(rnd()*LETTERS.length)]).join('');const made=await get('league:'+code).create(code,name,!!b.solo);if(made)return json({code,...made})}
       return json({why:'Please try again.'},503)
@@ -93,7 +93,7 @@ export class League extends DurableObject<Env>{
     try{
       if(m.t==='join'){
         if(who.p)throw Error('You already have a team here.')
-        const name=clean(m.name);if(!name)throw Error('Please pick another team name, 2 to 18 letters.')
+        const name=clean(m.name);if(!name)throw Error(nameNo(m.name,'your team',18))
         const token=secret(),h=await hash(token),s=this.s   // hash first: nothing may change between the check and the write
         if(s.players.length>=L.MAX_TEAMS)throw Error(`This league already has ${L.MAX_TEAMS} teams.`)
         if(s.players.some(p=>p.name.toLowerCase()===name.toLowerCase()))throw Error('Someone here already has that name.')
@@ -114,6 +114,12 @@ export class League extends DurableObject<Env>{
       case'star':{const a=s.animals[String(m.a)];if(!a||a.home!==undefined)throw Error('That animal isn’t waiting any more.');if(m.on&&L.player(s,me!)!.stars.length>=20)throw Error('You can star up to 20 animals.');return[{t:'star',p:me!,a:a.id,on:!!m.on}]}
       case'gift':{if(![5,10,25,L.JAB-L.toJab(s)].includes(m.rm))throw Error('Pick one of the amounts shown.');if(s.receipts.filter(x=>x.kind==='gift'&&x.p===me&&x.day===s.day).length>=3)throw Error('Three test gifts a day is plenty.');const a=s.animals[String(m.a)];return[{t:'gift',p:me!,rm:m.rm,r,...(a?.home!==undefined&&{a:a.id})}]}
       case'clock':{if(me!==s.host)throw Error('Only the person who started the league moves the practice clock.');if(Date.now()-this.lastClock<900)throw Error('Give the last day a moment.');this.lastClock=Date.now();return this.days(m.days===7?7:1)}
+      case'meet':{const a=s.animals[String(m.a)];if(!a||a.home!==undefined)throw Error('That animal isn’t waiting any more.')
+        if(me)return a.meets?.includes(me)?[]:[{t:'meet',a:a.id,p:me}]
+        // A visitor from a shared link counts once for each animal, by a random number their own browser made up.
+        if(typeof m.guest!=='string'||!/^[\w-]{8,40}$/.test(m.guest)||(a.guests??0)>=200)return[]
+        const k=`meet:${a.id}:${a.from}:${m.guest}`,q=this.ctx.storage.sql;if(q.exec('select 1 from done where id=?',k).toArray().length)return[]
+        q.exec('insert into done values(?)',k);return[{t:'meet',a:a.id,p:null}]}
       case'home':case'back':case'new':break
       default:throw Error('We don’t know that button.')
     }
@@ -123,7 +129,7 @@ export class League extends DurableObject<Env>{
     if(m.t==='back'){const a=s.animals[String(m.a)];if(!a||a.home===undefined)throw Error('That animal isn’t marked as home.');return[{t:'back',a:a.id,why:m.why==='mistake'?'mistake':'back'}]}
     const typed=Object.values(s.animals).filter(a=>a.typed);if(typed.length>=40)throw Error('This practice league can take 40 new listings.')
     const name=clean(m.name,14),f=m.f,ok=(i:number,a:number[])=>a.includes(f[i]),range=(i:number,a:number,b:number)=>Number.isInteger(f[i])&&f[i]>=a&&f[i]<=b
-    if(!name)throw Error('Please give the animal a name, 2 to 14 letters.')
+    if(!name)throw Error(nameNo(m.name,'the animal',14))
     if(Object.values(s.animals).some(a=>a.home===undefined&&a.name.toLowerCase()===name.toLowerCase()))throw Error(`There is already a ${name} waiting here.`)
     if(!Array.isArray(f)||f.length!==18||![0,2,3,4,5,6,15].every(i=>ok(i,[0,1]))||!range(1,0,255)||!range(7,1,4)||!range(8,1,3)||![9,10,11].every(i=>ok(i,[-1,0,1]))||!range(12,1,3)||!range(13,1,20)||!range(14,0,3000)||!range(16,0,30)||!range(17,0,1500))throw Error('Something in the listing doesn’t look right.')
     const sprite=m.sprite;if(!Number.isInteger(sprite)||sprite<0||sprite>95||(sprite<48?1:0)!==f[0])throw Error('Please pick a picture.')

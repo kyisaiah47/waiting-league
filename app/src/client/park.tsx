@@ -36,7 +36,7 @@ const at=(a:{sprite:number,flip?:boolean}|null,x:number)=>a?{'--mid':box(a).mid,
 /** How far down the tag hangs. Small animals get their name a little lower so it stays clear of the tag. */
 const spotY=(a:{sprite:number,flip?:boolean})=>parseFloat(neck(a).top)
 type Run={key:number,a:State['animals'][string],slot:number,pts:number,to?:string}
-export function Park({s,p,live,open,mine,how}:{s:State,p:Player,live:Live|null,open:(slot:number)=>void,mine:boolean,how:()=>void}){
+export function Park({s,p,live,open,mine,how,over}:{over?:boolean,s:State,p:Player,live:Live|null,open:(slot:number)=>void,mine:boolean,how:()=>void}){
   const wide=useWide(),fm=form(wide),FEET=fm.feet,front=fm.rows[2][0],shape=useRef(fm);shape.current=fm
   const [runs,setRuns]=useState<Run[]>([]),[door,setDoor]=useState(false),k=useRef(0)
   useEffect(()=>{if(!live)return;const f=(e:any,b:State,after:State)=>{if(e.t==='back'&&motion.current){const i=after.players.find(q=>q.id===p.id)?.slots.findIndex(x=>x.a===e.a)??-1;if(i>=0){now.current={s:after,p};motion.current.comeBack(pal(e.a,i))}return}
@@ -69,9 +69,9 @@ export function Park({s,p,live,open,mine,how}:{s:State,p:Player,live:Live|null,o
     <div class="photo pics-only" aria-hidden="true">{p.slots.map((x,i)=>{const {x:X,flip}=line[i],a=x.a?{...s.animals[x.a],flip}:null,[Y,Z]=FEET[i];return a&&<div class="at" key={a.id} style={{...at(a,X),top:Y+'%','--z':Z,'--d':(i*37%11)/4+'s',zIndex:Math.round(Y)}}><span class="body"><Sprite a={a}/></span></div>})}
       {runs.filter(r=>!r.to).map(r=><div key={'r'+r.key} class="at run" style={{...at(r.a,line[r.slot].x),top:FEET[r.slot][0]+'%','--z':FEET[r.slot][1]}}><Sprite a={r.a}/></div>)}</div>
     <ul class="photo" aria-label={`${p.name}’s squad`}>{p.slots.map((x,i)=>{const {x:X,flip}=line[i],a=x.a?{...s.animals[x.a],flip}:null,[Y,Z]=FEET[i];return <li class={'at'+(i<front?' up':'')} key={i} style={{...at(a,X),top:Y+'%','--z':Z}}>
-      <button onClick={()=>open(i)} aria-label={a?`${a.name}, worth ${worthOn(a,s.day)}${cap===a.id?', captain':''}`:x.was?`${s.animals[x.was].name} went home. Choose who steps in.`:'Free place'}>
+      <button onClick={()=>open(i)} aria-label={a?`${a.name}, worth ${worthOn(a,s.day)}${cap===a.id?', captain':''}`:x.was?`${s.animals[x.was].name} went home.${over?'':' Choose who steps in.'}`:'Free place'}>
         {a?<span class={'pal'+(first.current.has(a.id)?'':' late')} key={a.id}><span class="body"><span class="hang" style={neck(a)}><Tag n={worthOn(a,s.day)}/></span></span><span class="nm" style={{bottom:`clamp(1px,${((100-spotY(a))*.385*Z-12.6).toFixed(1)}cqh,${i<front?4.4:.8}cqh)`}}>{cap===a.id&&<i class="arm">C</i>}{a.name}</span></span>
-        :<span class="gap"><i/><span class="nm">{mine?'Pick someone':'Free place'}</span></span>}</button></li>})}</ul>
+        :<span class="gap"><i/><span class="nm">{over&&x.was?`${s.animals[x.was].name} is home`:mine?'Pick someone':'Free place'}</span></span>}</button></li>})}</ul>
     <p class="label">Practice league. Animals are made up. <button onClick={how}>How it works</button></p>
     {runs[0]&&<p class={'cheer'+(runs[0].to?' theirs':'')} key={runs[0].key} role="status"><b>{runs[0].a.name} is home!</b>{runs[0].pts>0&&<span>+{runs[0].pts}{runs[0].to&&<small> for {runs[0].to}</small>}</span>}</p>}
   </div>

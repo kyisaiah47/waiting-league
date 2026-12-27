@@ -27,7 +27,7 @@ const GROUPS:{on:number[],say:(f:number[],t:number[])=>string}[]=[
   {on:[8],say:f=>['','Short','Medium','Long'][f[8]]+' fur'},
   {on:[9],say:f=>f[9]===1?'Vaccinated':f[9]===0?'Not vaccinated yet':'Vaccination not known'},
   {on:[10],say:f=>f[10]===1?'Dewormed':f[10]===0?'Not dewormed yet':'Deworming not known'},
-  {on:[11],say:f=>f[11]===1?'Already neutered':f[11]===0?'Not neutered yet':'Neutering not known'},
+  {on:[11],say:f=>f[11]===1?'Listed as neutered':f[11]===0?'Not neutered yet':'Neutering not known'},
   {on:[12],say:f=>f[12]===2?'Has a small injury':f[12]===3?'Has a serious injury':'Healthy'},
   {on:[13],say:f=>`${f[13]} animals in one listing`},
   {on:[14],say:f=>f[14]?`Adoption fee RM${f[14]}`:'No adoption fee'}]

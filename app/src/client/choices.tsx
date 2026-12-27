@@ -3,7 +3,7 @@ import {useMemo,useState} from 'preact/hooks'
 import * as L from '../league.ts'
 import type {Animal,Player,State} from '../league.ts'
 import {why} from '../score.ts'
-import {Face,Sprite,Tag,facts,rm,stageOf,useBusy} from './bits.tsx'
+import {Face,Sprite,Tag,facts,many,rm,stageOf,useBusy} from './bits.tsx'
 import type {Live} from './net.ts'
 type Act=(m:Record<string,unknown>,after?:()=>void)=>void
 const names=(l:string[])=>l.length<3?l.join(' and '):l.slice(0,-1).join(', ')+' and '+l.at(-1)
@@ -31,6 +31,13 @@ export function Give({s,me,live,a}:{s:State,me:string,live:Live,a?:Animal}){
     <div class="row">{sums.map(x=><button key={x} class="plain" disabled={b} onClick={()=>run(()=>live.act({t:'gift',rm:x,...(a&&{a:a.id})}))}>{x===left?`${rm(x)} finishes it`:rm(x)}</button>)}</div>{no&&<p class="no" role="alert">{no}</p>}<p class="fine">Only if you want to. It buys no points. Test payment, no real money.</p></div>
 }
 const Jab=({part}:{part:number})=><svg class="jab" viewBox="0 0 92 34" aria-hidden="true"><path d="M3 9v16M3 17h11M70 17h19" stroke="#12402F" stroke-width="4" stroke-linecap="round" fill="none"/><rect x="14" y="6" width="56" height="22" rx="5" fill="#fff"/><rect class="fill" x="14" y="6" width={56*part} height="22" rx="5" fill="#FFC72E"/><path d="M28 6v7M42 6v7M56 6v7" stroke="#12402F" stroke-width="2.4"/><rect x="14" y="6" width="56" height="22" rx="5" fill="none" stroke="#12402F" stroke-width="4"/></svg>
+/** The last page of a season: who won, who found a home, and where the money is. */
+export function Final({s,my,again}:{s:State,my:Player|null,again:()=>void}){
+  const top=L.table(s).filter(p=>p.points===L.table(s)[0].points),won=!!my&&top.includes(my),homes=s.receipts.filter(r=>r.kind==='home'&&!r.undone),mine=my?homes.filter(r=>r.p===my.id):[],set=L.ready(s),later=L.sponsored(s)-set
+  return <div class="block final"><h2>{won?(top.length>1?'You share first place':'You won the season'):`${names(top.map(p=>p.name))} won the season`}</h2><p class="lead2">{won?`${many(my!.points,'point')} for ${my!.name}.`:my?`${top[0].points} points. You finished ${['1st','2nd','3rd','4th','5th','6th'][L.place(s,my.id)-1]} with ${my.points}.`:`${top[0].points} points.`}</p>
+    <p class="count"><strong>{homes.length}</strong> animals found a home{my?`, ${mine.length} of them from your squad.`:'.'}</p>{mine.length>0&&<div class="faces">{mine.slice(0,9).map(r=><Face key={r.id} a={s.animals[r.a!]}/>)}</div>}
+    <p>{rm(set)} is ready for the shelters.{later>0&&` ${rm(later)} more follows ${L.HOLD} days after each home, unless an animal comes back.`}{L.jabs(s)>0&&` Gifts paid for ${many(L.jabs(s),'vaccination')}.`}</p><div class="row"><button class="big" onClick={again}>Start a new season</button></div><p class="fine">Test money. In a real league the shelters would be paid.</p></div>
+}
 /** What shows on the squad page after somebody went home: who steps in, then the gift. */
 export function AfterHome({s,my,live,act,busy,more}:{s:State,my:Player,live:Live,act:Act,busy:boolean,more:(slot:number)=>void}){
   const [hid,hide]=useState(''),slot=my.slots.findIndex(x=>!x.a),gone=slot<0?null:my.slots[slot].was,recent=s.receipts.filter(r=>r.kind==='home'&&!r.undone&&r.p&&s.day-r.day<7),r=recent.find(r=>r.p===my.id&&s.day-r.day<2)??recent[0],a=r?.a?s.animals[r.a]:null,over=L.over(s)
