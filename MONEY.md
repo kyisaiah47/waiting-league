@@ -11,6 +11,22 @@
 
 These leagues already knew each other and often asked for a buy-in. Ours never needs one, so expect less.
 
+## Why the gift appears where it does
+We looked for what has been shown to make people give, not what sounds nice.
+
+| What was tested | What happened | What we built |
+|---|---|---|
+| [A former college roommate asks you](https://econweb.ucsd.edu/~jandreon/PhilanthropyAndFundraising/Volume%202/28%20Meer%202011.pdf) (large US university) | 2.2 points more people gave, on a base of 26% | Your friends' names on the shared goal |
+| [A post on one friend's page, or to everyone](https://www.raganpetrie.org/uploads/8/4/4/3/84436206/friends_asking_friends_aug2017_final.pdf) (Facebook) | 3.5% against 2.3% brought in a new gift. About 90% of people asked nobody | Nobody has to ask. The league sees it anyway |
+| [A goal that is nearly reached](https://www.cmu.edu/dietrich/sds/docs/loewenstein/GoalGradient.pdf) | At 85% full, answers rose from 0.5% to 1.2%. No effect at 10% or 66%, and the pattern is only borderline certain (p < .09) | One small goal, RM50 for a vaccination, with a button that finishes it |
+| [Seeing larger earlier gifts](https://www.bristol.ac.uk/media-library/sites/cmpo/migrated/documents/wp302.pdf) (London Marathon pages) | £10 more on average before you, £2.50 more from you | Earlier gifts are shown |
+
+**We left out what the evidence does not support.** [Large suggested sums](https://www.povertyactionlab.org/print/pdf/node/1827) lowered the share who gave from 3.1% to 2.3%. [Thank-you calls](https://dornsife.usc.edu/news/stories/calling-donors-to-thank-doesnt-make-more-likely-to-give-again/) changed nothing. [One named victim](https://www.cambridge.org/core/product/3DA967642DBCD4E6117CCA104F3D6854/core-reader) has weak support in later checks, so we do not claim that an animal's name alone raises giving.
+
+**The nearest real leagues:** [Fantasy Cares](https://www.leaguesafe.com/fantasy-cares) raised $19,180 from 11,642 gifts in 2025, but draws prizes. [Edward's Trust](https://edwardstrust.org.uk/news/event/edwards-trust-charity-fantasy-league/) is free with a suggested £10, and also has a prize. We found no league without fees or prizes that publishes its total. **So nobody can say yet how much a league like ours raises.** The three cases below stay as they were.
+
+The gift never appears before an animal goes home, has a hide button, buys no points and needs no answer.
+
 ## Our three cases, for 1,000 players in one 14-week season
 Gifts only. **Every line marked "assumed" is our guess, to be replaced by real numbers.**
 

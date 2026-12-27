@@ -1,0 +1,88 @@
+{
+ "now": {
+  "groups": {
+   "Youngest fifth": 1.028,
+   "Oldest fifth": 0.952,
+   "Most photos": 0.998,
+   "Fewest photos": 0.949,
+   "Longest write-ups": 0.986,
+   "Dogs": 1.016,
+   "Cats": 0.978,
+   "Mixed breed": 0.984,
+   "Named breed": 1.014,
+   "Neutered": 0.999,
+   "General AI says easy": 1.025,
+   "General AI says hard": 0.92
+  },
+  "worst": 0.07999999999999996,
+  "average": 0.02641666666666667,
+  "worst_range": [
+   0.04744132779347079,
+   0.15041588583952412
+  ],
+  "average_range": [
+   0.02051418673564865,
+   0.05698804526714223
+  ],
+  "overall": 0.9713393455315769,
+  "auc30": 0.6919342047045733
+ },
+ "chosen": {
+  "groups": {
+   "Youngest fifth": 1.024,
+   "Oldest fifth": 0.958,
+   "Most photos": 0.994,
+   "Fewest photos": 0.951,
+   "Longest write-ups": 0.991,
+   "Dogs": 1.013,
+   "Cats": 0.983,
+   "Mixed breed": 0.979,
+   "Named breed": 1.017,
+   "Neutered": 0.996,
+   "General AI says easy": 1.013,
+   "General AI says hard": 0.927
+  },
+  "worst": 0.07299999999999995,
+  "average": 0.023999999999999983,
+  "worst_range": [
+   0.04643154823852793,
+   0.1448326453566244
+  ],
+  "average_range": [
+   0.020081078439902575,
+   0.054286049506672644
+  ],
+  "overall": 0.9898002289299626,
+  "auc30": 0.6917792733957399
+ },
+ "line": {
+  "groups": {
+   "Youngest fifth": 1.043,
+   "Oldest fifth": 1.042,
+   "Most photos": 0.995,
+   "Fewest photos": 1.015,
+   "Longest write-ups": 0.961,
+   "Dogs": 1.004,
+   "Cats": 0.995,
+   "Mixed breed": 0.961,
+   "Named breed": 1.032,
+   "Neutered": 0.918,
+   "General AI says easy": 1.001,
+   "General AI says hard": 1.01
+  },
+  "worst": 0.08199999999999996,
+  "average": 0.026416666666666654,
+  "worst_range": [
+   0.05988747623370265,
+   0.14867055141648503
+  ],
+  "average_range": [
+   0.025155326681849128,
+   0.06121756391524069
+  ],
+  "overall": 0.995512987175116,
+  "auc30": 0.6768723599484319
+ },
+ "chosen better than now, share of redraws": 0.8325,
+ "chosen better than line": 0.655
+}

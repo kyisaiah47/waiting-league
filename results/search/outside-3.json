@@ -1,0 +1,88 @@
+{
+ "now": {
+  "groups": {
+   "Youngest fifth": 1.028,
+   "Oldest fifth": 0.964,
+   "Most photos": 1.001,
+   "Fewest photos": 0.942,
+   "Longest write-ups": 0.983,
+   "Dogs": 1.022,
+   "Cats": 0.97,
+   "Mixed breed": 0.985,
+   "Named breed": 1.013,
+   "Neutered": 1.006,
+   "General AI says easy": 1.02,
+   "General AI says hard": 0.931
+  },
+  "worst": 0.06899999999999995,
+  "average": 0.026249999999999996,
+  "worst_range": [
+   0.04935343816761838,
+   0.14589338479685526
+  ],
+  "average_range": [
+   0.01954808526038825,
+   0.05693462912667422
+  ],
+  "overall": 0.9759435704300634,
+  "auc30": 0.6929757402821333
+ },
+ "chosen": {
+  "groups": {
+   "Youngest fifth": 1.021,
+   "Oldest fifth": 0.968,
+   "Most photos": 0.995,
+   "Fewest photos": 0.953,
+   "Longest write-ups": 0.985,
+   "Dogs": 1.02,
+   "Cats": 0.973,
+   "Mixed breed": 0.987,
+   "Named breed": 1.011,
+   "Neutered": 1.002,
+   "General AI says easy": 1.007,
+   "General AI says hard": 0.937
+  },
+  "worst": 0.06299999999999994,
+  "average": 0.02191666666666665,
+  "worst_range": [
+   0.042946699767141154,
+   0.1416701623303144
+  ],
+  "average_range": [
+   0.017904788779709132,
+   0.05401307855026535
+  ],
+  "overall": 0.9897115241328276,
+  "auc30": 0.6913829364548342
+ },
+ "line": {
+  "groups": {
+   "Youngest fifth": 1.043,
+   "Oldest fifth": 1.042,
+   "Most photos": 0.995,
+   "Fewest photos": 1.015,
+   "Longest write-ups": 0.961,
+   "Dogs": 1.004,
+   "Cats": 0.995,
+   "Mixed breed": 0.961,
+   "Named breed": 1.032,
+   "Neutered": 0.918,
+   "General AI says easy": 1.001,
+   "General AI says hard": 1.01
+  },
+  "worst": 0.08199999999999996,
+  "average": 0.026416666666666654,
+  "worst_range": [
+   0.05988747623370265,
+   0.14867055141648503
+  ],
+  "average_range": [
+   0.025155326681849128,
+   0.06121756391524069
+  ],
+  "overall": 0.995512987175116,
+  "auc30": 0.6768723599484319
+ },
+ "chosen better than now, share of redraws": 0.905,
+ "chosen better than line": 0.72
+}

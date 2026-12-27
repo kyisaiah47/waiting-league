@@ -1,0 +1,74 @@
+{
+ "chosen": [
+  1.266,
+  1.183,
+  1.345
+ ],
+ "now": [
+  1.269,
+  1.204,
+  1.347
+ ],
+ "now_paid_back": [
+  1.291,
+  1.218,
+  1.367
+ ],
+ "now_x5": [
+  1.271,
+  1.199,
+  1.356
+ ],
+ "now_x5_paid_back": [
+  1.285,
+  1.206,
+  1.369
+ ],
+ "big": [
+  1.312,
+  1.238,
+  1.39
+ ],
+ "big_paid_back": [
+  1.329,
+  1.258,
+  1.413
+ ],
+ "big_x5": [
+  1.293,
+  1.222,
+  1.37
+ ],
+ "big_x5_paid_back": [
+  1.345,
+  1.272,
+  1.421
+ ],
+ "big_slow_x5": [
+  1.294,
+  1.222,
+  1.368
+ ],
+ "big_slow_x5_paid_back": [
+  1.31,
+  1.243,
+  1.385
+ ],
+ "line": [
+  1.419,
+  1.341,
+  1.514
+ ],
+ "chosen, with captain": 1.267,
+ "now, with captain": 1.265,
+ "now_paid_back, with captain": 1.291,
+ "now_x5, with captain": 1.265,
+ "now_x5_paid_back, with captain": 1.284,
+ "big, with captain": 1.324,
+ "big_paid_back, with captain": 1.336,
+ "big_x5, with captain": 1.306,
+ "big_x5_paid_back, with captain": 1.364,
+ "big_slow_x5, with captain": 1.302,
+ "big_slow_x5_paid_back, with captain": 1.326,
+ "line, with captain": 1.47
+}
