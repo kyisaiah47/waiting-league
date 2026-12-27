@@ -19,6 +19,9 @@ let j=await B.act({t:'join',name:'Second Team'});ok(j.t==='ok'&&j.token,'second 
 const same=()=>[A,B,R].every(c=>c.n===A.n&&JSON.stringify(c.st)===JSON.stringify(A.st))
 ok(same()&&A.st.players.length===2,'all three show the same league')
 ok((await A.act({t:'home',a:A.st.players[0].slots[0].a,day:1})).t==='no','a player cannot mark an animal home')
+const eleven=c=>c.st.players[0].slots.map(x=>x.a).join(),old=eleven(A);ok((await A.act({t:'squad',way:'soon'})).t==='ok'&&eleven(A)!==old&&(await sleep(40),same()),'an opening squad can be chosen, on every phone')
+ok((await A.act({t:'squad',way:'best'})).t==='no','a made-up kind of squad is refused')
+ok((await A.act({t:'cap',a:A.st.players[0].slots[1].a})).t==='ok'&&(await A.act({t:'cap',a:A.st.players[1].slots[0].a})).t==='no','a captain can be picked, but only from your own squad')
 const pet=A.st.players[0].slots[0].a,t0=performance.now(),id=uid(),first=await R.act({t:'home',a:pet,day:1},id);await sleep(80)
 ok(first.t==='ok'&&A.st.receipts.length===1&&same(),`marked home; every phone had it after ${Math.round(Math.max(A.last,B.last)-t0)} ms`)
 ok((await R.act({t:'home',a:pet,day:1},id)).again&&A.st.receipts.length===1,'same tap sent twice counts once')
@@ -28,6 +31,8 @@ const before=pts();await R.act({t:'back',a:pet});await sleep(60);ok(before>0&&pt
 const wait=Object.values(A.st.animals).filter(a=>a.home===undefined&&!A.st.players.some(p=>p.slots.some(x=>x.a===a.id))).slice(0,1)[0]
 const race=await Promise.all([A.act({t:'pick',slot:1,a:wait.id}),B.act({t:'pick',slot:1,a:wait.id})]);await sleep(60)
 ok(race.filter(x=>x.t==='ok').length===1&&same(),'two teams tap one animal at once: exactly one gets it ('+race.map(x=>x.t)+')')
+ok((await A.act({t:'gift',rm:999})).t==='no'&&(await A.act({t:'gift',rm:25})).t==='ok'&&(await B.act({t:'gift',rm:25})).t==='ok','two friends finish one vaccination');await sleep(60)
+ok(same()&&A.st.receipts.filter(r=>r.kind==='gift').reduce((n,r)=>n+r.rm,0)===50&&A.st.news.some(n=>n.k==='jab'||n.kind==='jab'),'every phone hears that it is paid for')
 B.s.close();await A.act({t:'gift',rm:10});await A.act({t:'clock',days:7});await sleep(100);await B.open();await sleep(60)
 ok(same()&&B.me==='p2'&&A.st.day===8,'a phone that was offline comes back up to date with its own team')
 const f=[1,3,0,1,0,1,0,2,1,1,1,0,1,1,0,0,3,60],nw=await R.act({t:'new',name:'Bonda',f,sprite:3});await sleep(60);const x=Object.values(A.st.animals).find(a=>a.name==='Bonda')

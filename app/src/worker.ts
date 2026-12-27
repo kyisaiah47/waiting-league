@@ -55,7 +55,7 @@ export class League extends DurableObject<Env>{
   async create(code:string,name:string,solo:boolean){
     if(this.s)return null
     const animals:Animal[]=(base as any[]).map((b,i)=>({id:'a'+(i+1),name:b.name,look:b.look,sprite:b.sprite,f:b.f,waited:b.waited,from:1,shelter:b.shelter,worth:worths(b.f),holds:[]}))
-    const deck=shuffle(animals.map(a=>a.id)),token=secret(),rescuer=secret(),e:Ev[]=[{t:'open',code,name:solo?`${name} and friends`:`${name}’s league`,host:'p1',solo,sponsor:SPONSOR,shelters:SHELTERS,animals},{t:'join',id:'p1',name,squad:deck.splice(0,L.SQUAD)}]
+    const deck=shuffle(animals.map(a=>a.id)),token=secret(),rescuer=secret(),e:Ev[]=[{t:'open',code,name:solo?`${name} and friends`:`${name}’s league`,host:'p1',solo,sponsor:SPONSOR,shelters:SHELTERS,animals},{t:'join',id:'p1',name,squad:deck.splice(0,L.SQUAD),extra:deck.splice(0,2*L.SQUAD)}]
     if(solo)BOTS.filter(b=>b!==name).forEach((b,i)=>e.push({t:'join',id:'c'+(i+1),name:b,bot:true,squad:deck.splice(0,L.SQUAD)}))
     const a=await hash(token),b=await hash(rescuer);this.ctx.storage.sql.exec('insert into keys values(?,?),(?,?)',a,'p1',b,'rescuer')
     this.commit(e);return{me:'p1',token,rescuer}
@@ -99,18 +99,20 @@ export class League extends DurableObject<Env>{
         if(s.players.some(p=>p.name.toLowerCase()===name.toLowerCase()))throw Error('Someone here already has that name.')
         const f=shuffle(L.free(s).map(a=>a.id));if(f.length<L.SQUAD)throw Error('Not enough animals are waiting for a new team.')
         const p='p'+(s.players.length+1);this.ctx.storage.sql.exec('insert into keys values(?,?)',h,p);who.p=p;w.serializeAttachment(who)
-        this.commit([{t:'join',id:p,name,squad:f.slice(0,L.SQUAD)}],id);return say({t:'ok',id,me:p,token})
+        this.commit([{t:'join',id:p,name,squad:f.slice(0,L.SQUAD),extra:f.slice(L.SQUAD,3*L.SQUAD)}],id);return say({t:'ok',id,me:p,token})
       }
       this.commit(this.decide(m,who),id);say({t:'ok',id})
     }catch(x){say({t:'no',id,why:x instanceof Error?x.message:'That didn’t work.'})}
   }
   decide(m:any,who:Who):Ev[]{
     const s=this.s!,me=who.p,r='r'+(this.v+1)
-    if(m.t==='pick'||m.t==='star'||m.t==='gift'||m.t==='clock'){if(!me)throw Error('Join the league first.');if(L.over(s))throw Error('This season is over.')}
+    if(m.t==='pick'||m.t==='squad'||m.t==='cap'||m.t==='star'||m.t==='gift'||m.t==='clock'){if(!me)throw Error('Join the league first.');if(L.over(s))throw Error('This season is over.')}
     switch(m.t){
       case'pick':return[L.pick(s,me!,m.slot,String(m.a))]
+      case'squad':return[L.squad(s,me!,m.way)]
+      case'cap':return[L.cap(s,me!,String(m.a))]
       case'star':{const a=s.animals[String(m.a)];if(!a||a.home!==undefined)throw Error('That animal isn’t waiting any more.');if(m.on&&L.player(s,me!)!.stars.length>=20)throw Error('You can star up to 20 animals.');return[{t:'star',p:me!,a:a.id,on:!!m.on}]}
-      case'gift':{if(![5,10,25].includes(m.rm))throw Error('Pick RM5, RM10 or RM25.');if(s.receipts.filter(x=>x.kind==='gift'&&x.p===me&&x.day===s.day).length>=3)throw Error('Three test gifts a day is plenty.');return[{t:'gift',p:me!,rm:m.rm,r}]}
+      case'gift':{if(![5,10,25,L.JAB-L.toJab(s)].includes(m.rm))throw Error('Pick one of the amounts shown.');if(s.receipts.filter(x=>x.kind==='gift'&&x.p===me&&x.day===s.day).length>=3)throw Error('Three test gifts a day is plenty.');const a=s.animals[String(m.a)];return[{t:'gift',p:me!,rm:m.rm,r,...(a?.home!==undefined&&{a:a.id})}]}
       case'clock':{if(me!==s.host)throw Error('Only the person who started the league moves the practice clock.');if(Date.now()-this.lastClock<900)throw Error('Give the last day a moment.');this.lastClock=Date.now();return this.days(m.days===7?7:1)}
       case'home':case'back':case'new':break
       default:throw Error('We don’t know that button.')
@@ -130,7 +132,7 @@ export class League extends DurableObject<Env>{
   days(n:number){
     const out:Ev[]=[];let s=this.s!,v=this.v;const add=(e:Ev)=>{out.push(e);v++;s=L.apply(s,e)}
     for(let i=0;i<n&&!L.over(s);i++){
-      L.refill(s,rnd).forEach(add);add({t:'day'})
+      L.refill(s,rnd).forEach(add);L.armbands(s,rnd).forEach(add);add({t:'day'})
       for(const a of Object.values(s.animals))if(a.home===undefined&&!a.typed&&rnd()<L.chance(a,s.day))add(L.home(s,a.id,s.day,'r'+(v+1)))
       const all=Object.values(s.animals),used=new Set(all.map(a=>a.name)),names=LATER.filter(x=>!used.has(x)),again=new Set(all.filter(a=>a.id[0]==='b').map(a=>a.sprite))
       const gone=shuffle(all.filter(a=>a.id[0]==='a'&&a.home!==undefined&&!again.has(a.sprite)))

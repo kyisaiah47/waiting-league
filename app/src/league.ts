@@ -4,21 +4,25 @@ export const SQUAD=11,MAX_TEAMS=6,SEASON=98
 export type Hold={p:string,from:number,to?:number}
 export type Animal={id:string,name:string,look:string,sprite:number,flip?:boolean,f:number[],waited:number,from:number,shelter:number,worth:number[],home?:number,holds:Hold[],typed?:boolean}
 export type Slot={a:string|null,was?:string}
-export type Player={id:string,name:string,bot?:boolean,points:number,homes:number,slots:Slot[],stars:string[]}
-export type Receipt={id:string,kind:'home'|'gift',a?:string,name?:string,p?:string,pts:number,rm:number,full?:number,day:number,undone?:'back'|'mistake'}
-export type News={n:number,day:number,k:'home'|'worth'|'back'|'mistake'|'join'|'new'|'gift'|'pick',a?:string,p?:string,pts?:number,rm?:number}
+/** `since`, `dealt` and `extra` are for choosing the opening squad; `caps` says who wore the captain's armband on which days. */
+export type Player={id:string,name:string,bot?:boolean,points:number,homes:number,slots:Slot[],stars:string[],since?:number,dealt?:string[],extra?:string[],way?:Way,caps?:{a:string,from:number,to?:number}[]}
+export type Way='dealt'|'soon'|'long'
+export type Receipt={id:string,kind:'home'|'gift',a?:string,name?:string,p?:string,pts:number,rm:number,full?:number,x2?:boolean,day:number,undone?:'back'|'mistake'}
+export type News={n:number,day:number,k:'home'|'worth'|'back'|'mistake'|'join'|'new'|'gift'|'pick'|'jab',a?:string,p?:string,pts?:number,rm?:number,x2?:boolean}
 export type Sponsor={name:string,perPoint:number,limit:number}
 export type State={code:string,name:string,host:string,solo:boolean,day:number,sponsor:Sponsor,shelters:string[],animals:Record<string,Animal>,players:Player[],receipts:Receipt[],news:News[],n:number}
 export type Ev=
  |{t:'open',code:string,name:string,host:string,solo:boolean,sponsor:Sponsor,shelters:string[],animals:Animal[]}
- |{t:'join',id:string,name:string,bot?:boolean,squad:string[]}
+ |{t:'join',id:string,name:string,bot?:boolean,squad:string[],extra?:string[]}
+ |{t:'squad',p:string,way:Way,squad:string[]}
+ |{t:'cap',p:string,a:string}
  |{t:'pick',p:string,slot:number,a:string,auto?:boolean}
  |{t:'star',p:string,a:string,on:boolean}
  |{t:'day'}
- |{t:'home',a:string,day:number,p:string|null,pts:number,rm:number,full:number,r:string}
+ |{t:'home',a:string,day:number,p:string|null,pts:number,rm:number,full:number,x2?:boolean,r:string}
  |{t:'back',a:string,why:'back'|'mistake'}
  |{t:'new',animal:Animal}
- |{t:'gift',p:string,rm:number,r:string}
+ |{t:'gift',p:string,rm:number,r:string,a?:string}
 export const waitedDays=(a:Animal,day:number)=>a.waited+day-a.from
 export const worthOn=(a:Animal,day:number)=>a.worth[stageOf(waitedDays(a,day))]
 export const player=(s:State,id:string)=>s.players.find(p=>p.id===id)
@@ -33,27 +37,38 @@ export const table=(s:State)=>[...s.players].sort((a,b)=>b.points-a.points||b.ho
 export const place=(s:State,id:string)=>1+s.players.filter(p=>p.points>player(s,id)!.points).length
 export const free=(s:State)=>{const held=new Set(s.players.flatMap(p=>p.slots.map(x=>x.a)));return Object.values(s.animals).filter(a=>a.home===undefined&&!held.has(a.id))}
 export const over=(s:State)=>s.day>=SEASON
+/** One small shared goal at a time. RM50 is what SPCA Selangor lists for one vaccination. */
+export const JAB=50
+export const jabs=(s:State)=>Math.floor(gifts(s)/JAB)
+export const toJab=(s:State)=>gifts(s)%JAB
+export const captain=(p:Player)=>p.caps?.find(c=>c.to===undefined)?.a??null
+const capOn=(p:Player,a:string,day:number)=>!!p.caps?.some(c=>c.a===a&&c.from<=day&&(c.to===undefined||c.to>=day))
+/** The same shuffle for everybody on one day: it never looks at points, waiting time or anything in the listing. */
+export const mix=(id:string,day:number,salt='')=>{let h=day*7919+17;for(const c of id+salt)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,0x2c1b3c6d);h^=h>>>12;return h>>>0}
 const cents=(x:number)=>Math.round(x*100)/100
 const starts=(day:number)=>day===1?1:day+1          // opening day counts at once, later signings count from tomorrow
 export function apply(s:State|null,e:Ev):State{
   if(e.t==='open')return{code:e.code,name:e.name,host:e.host,solo:e.solo,day:1,sponsor:e.sponsor,shelters:e.shelters,animals:Object.fromEntries(e.animals.map(a=>[a.id,a])),players:[],receipts:[],news:[],n:0}
   s=structuredClone(s!)
   const news=(x:Omit<News,'n'|'day'>)=>{s!.news.unshift({n:++s!.n,day:s!.day,...x});s!.news.length=Math.min(s!.news.length,80)}
+  const noCap=(p:Player,to:number)=>{p.caps=(p.caps??[]).filter(c=>c.to!==undefined||c.from<=to).map(c=>c.to===undefined?{...c,to}:c)}
   const letGo=(id:string,to:number)=>{const h=s!.animals[id].holds.find(h=>h.to===undefined);if(h){if(h.from>to)s!.animals[id].holds.splice(s!.animals[id].holds.indexOf(h),1);else h.to=to}}
   switch(e.t){
-    case'join':s.players.push({id:e.id,name:e.name,bot:e.bot,points:0,homes:0,slots:e.squad.map(a=>({a})),stars:[]});for(const a of e.squad)s.animals[a].holds.push({p:e.id,from:starts(s.day)});if(!e.bot)news({k:'join',p:e.id});break
-    case'pick':{const p=player(s,e.p)!,slot=p.slots[e.slot];if(slot.a)letGo(slot.a,s.day);p.slots[e.slot]={a:e.a};s.animals[e.a].holds.push({p:e.p,from:starts(s.day)});p.stars=p.stars.filter(x=>x!==e.a);if(e.auto)news({k:'pick',a:e.a,p:e.p});break}
+    case'join':s.players.push({id:e.id,name:e.name,bot:e.bot,points:0,homes:0,slots:e.squad.map(a=>({a})),stars:[],since:s.day,dealt:e.squad,extra:e.extra,way:'dealt'});for(const a of e.squad)s.animals[a].holds.push({p:e.id,from:starts(s.day)});if(!e.bot)news({k:'join',p:e.id});break
+    case'squad':{const p=player(s,e.p)!;for(const x of p.slots)if(x.a)letGo(x.a,starts(s.day)-1);noCap(p,starts(s.day)-1);p.slots=e.squad.map(a=>({a}));p.way=e.way;for(const a of e.squad)s.animals[a].holds.push({p:e.p,from:starts(s.day)});p.stars=p.stars.filter(a=>!e.squad.includes(a));break}
+    case'cap':{const p=player(s,e.p)!;noCap(p,starts(s.day)-1);p.caps!.push({a:e.a,from:starts(s.day)});break}
+    case'pick':{const p=player(s,e.p)!,slot=p.slots[e.slot];if(slot.a){if(captain(p)===slot.a)noCap(p,s.day);letGo(slot.a,s.day)}p.slots[e.slot]={a:e.a};s.animals[e.a].holds.push({p:e.p,from:starts(s.day)});p.stars=p.stars.filter(x=>x!==e.a);if(e.auto)news({k:'pick',a:e.a,p:e.p});break}
     case'star':{const p=player(s,e.p)!;p.stars=e.on?[...p.stars.filter(x=>x!==e.a),e.a]:p.stars.filter(x=>x!==e.a);break}
-    case'day':{const b=s.day++;for(const p of s.players)for(const x of p.slots){const a=x.a&&s.animals[x.a];if(a&&worthOn(a,b)!==worthOn(a,s.day))news({k:'worth',a:a.id,p:p.id,pts:worthOn(a,s.day)})}break}
-    case'home':{const a=s.animals[e.a];a.home=e.day;letGo(a.id,e.day);for(const p of s.players){for(const x of p.slots)if(x.a===a.id){x.a=null;x.was=a.id}p.stars=p.stars.filter(x=>x!==a.id)}
-      const p=e.p&&player(s,e.p);if(p){p.points+=e.pts;p.homes++}
-      s.receipts.unshift({id:e.r,kind:'home',a:a.id,p:e.p??undefined,pts:p?e.pts:0,rm:e.rm,full:e.full,day:e.day});news({k:'home',a:a.id,p:e.p??undefined,pts:e.pts,rm:e.rm});break}
-    case'back':{const a=s.animals[e.a],r=s.receipts.find(r=>r.a===a.id&&!r.undone)!;r.undone=e.why;const p=r.p&&player(s,r.p);if(p){p.points-=r.pts;p.homes--}
+    case'day':{const b=s.day++;for(const p of s.players){delete p.dealt;delete p.extra}for(const p of s.players)for(const x of p.slots){const a=x.a&&s.animals[x.a];if(a&&worthOn(a,b)!==worthOn(a,s.day))news({k:'worth',a:a.id,p:p.id,pts:worthOn(a,s.day)})}break}
+    case'home':{const a=s.animals[e.a];a.home=e.day;letGo(a.id,e.day);for(const p of s.players){if(captain(p)===a.id)noCap(p,e.day);for(const x of p.slots)if(x.a===a.id){x.a=null;x.was=a.id}p.stars=p.stars.filter(x=>x!==a.id)}
+      const p=e.p&&player(s,e.p);if(p){p.points+=e.pts*(e.x2?2:1);p.homes++}
+      s.receipts.unshift({id:e.r,kind:'home',a:a.id,p:e.p??undefined,pts:p?e.pts:0,rm:e.rm,full:e.full,...(e.x2&&{x2:true}),day:e.day});news({k:'home',a:a.id,p:e.p??undefined,pts:e.pts,rm:e.rm,...(e.x2&&{x2:true})});break}
+    case'back':{const a=s.animals[e.a],r=s.receipts.find(r=>r.kind==='home'&&r.a===a.id&&!r.undone)!;r.undone=e.why;const p=r.p&&player(s,r.p);if(p){p.points-=r.pts*(r.x2?2:1);p.homes--}
       delete a.home;if(e.why==='back'){a.waited=0;a.from=s.day}
-      for(const q of s.players)for(const x of q.slots)if(!x.a&&x.was===a.id){x.was=undefined;if(e.why==='mistake'){x.a=a.id;a.holds.push({p:q.id,from:Math.min(s.day,r.day)})}}
-      news({k:e.why,a:a.id,p:r.p,pts:r.pts,rm:r.rm});break}
+      for(const q of s.players)for(const x of q.slots)if(!x.a&&x.was===a.id){x.was=undefined;if(e.why==='mistake'){x.a=a.id;a.holds.push({p:q.id,from:Math.min(s.day,r.day)});if(r.x2&&!captain(q))q.caps!.push({a:a.id,from:Math.min(s.day,r.day)})}}
+      news({k:e.why,a:a.id,p:r.p,pts:r.pts,rm:r.rm,...(r.x2&&{x2:true})});break}
     case'new':s.animals[e.animal.id]=e.animal;if(e.animal.typed)news({k:'new',a:e.animal.id});break
-    case'gift':s.receipts.unshift({id:e.r,kind:'gift',p:e.p,pts:0,rm:e.rm,day:s.day});news({k:'gift',p:e.p,rm:e.rm});break
+    case'gift':{const b=jabs(s);s.receipts.unshift({id:e.r,kind:'gift',p:e.p,pts:0,rm:e.rm,day:s.day,...(e.a&&{a:e.a})});news({k:'gift',p:e.p,rm:e.rm,...(e.a&&{a:e.a})});if(jabs(s)>b)news({k:'jab',p:e.p,pts:jabs(s)});break}
   }
   return s
 }
@@ -64,8 +79,8 @@ export function home(s:State,id:string,day:number,r:string):Ev{
   if(a.home!==undefined)throw Error(`${a.name} is already marked as home.`)
   if(!Number.isInteger(day)||day>s.day)throw Error('That date is still to come.')
   if(day<a.from)throw Error(`${a.name} joined this league on day ${a.from}.`)
-  const p=holder(a,day),pts=worthOn(a,day),full=p?cents(pts*s.sponsor.perPoint):0
-  return{t:'home',a:id,day,p,pts,full,rm:Math.min(full,Math.max(0,cents(s.sponsor.limit-sponsored(s)))),r}
+  const p=holder(a,day),pts=worthOn(a,day),full=p?cents(pts*s.sponsor.perPoint):0,x2=!!p&&capOn(player(s,p)!,id,day)   // the armband doubles league points, never money
+  return{t:'home',a:id,day,p,pts,full,rm:Math.min(full,Math.max(0,cents(s.sponsor.limit-sponsored(s)))),...(x2&&{x2}),r}
 }
 export function pick(s:State,p:string,slot:number,id:string):Ev{
   const me=player(s,p),a=s.animals[id]
@@ -75,6 +90,37 @@ export function pick(s:State,p:string,slot:number,id:string):Ev{
   const o=owner(s,id);if(o)throw Error(o.id===p?`${a.name} is already in your squad.`:`${o.name} just picked ${a.name}.`)
   return{t:'pick',p,slot,a:id}
 }
+/** The opening squad can be swapped for one with small numbers or one with big numbers, only on the day a team joins.
+ *  Both come from 22 animals drawn at random, so every waiting animal has the same chance to be offered. */
+export function openings(s:State,p:Player):Record<Way,string[]>|null{
+  if(p.since!==s.day||!p.dealt||!p.extra||p.homes||p.slots.some(x=>!x.a||x.was))return null
+  const mine=new Set(p.slots.map(x=>x.a)),ok=new Set([...free(s).map(a=>a.id),...mine as Set<string>]),spare=[...ok].filter(a=>!p.dealt!.includes(a)&&!p.extra!.includes(a)).sort((a,b)=>mix(a,s.day)-mix(b,s.day))
+  const fill=(l:string[],n:number)=>{const k=l.filter(a=>ok.has(a));while(k.length<n&&spare.length)k.push(spare.shift()!);return k}
+  const dealt=fill(p.dealt,SQUAD),two=fill(p.extra,2*SQUAD).sort((a,b)=>worthOn(s.animals[a],s.day)-worthOn(s.animals[b],s.day)||mix(a,s.day)-mix(b,s.day))
+  return dealt.length<SQUAD||two.length<2*SQUAD?null:{dealt,soon:two.slice(0,SQUAD),long:two.slice(SQUAD)}
+}
+export function squad(s:State,p:string,way:Way):Ev{
+  const o=openings(s,player(s,p)!);if(!o||!Object.hasOwn(o,way))throw Error('The opening squad can only change on your first day.')
+  return{t:'squad',p,way,squad:o[way]}
+}
+export function cap(s:State,p:string,a:string):Ev{
+  if(!player(s,p)?.slots.some(x=>x.a===a))throw Error('Your captain has to be in your squad.')
+  if(captain(player(s,p)!)===a)throw Error(`${s.animals[a].name} is already your captain.`)
+  return{t:'cap',p,a}
+}
+/** Two animals step forward for a free place: one from the half with smaller numbers, one from the half with bigger ones. */
+export function two(s:State,p:Player,slot:number):[Animal,Animal]|null{
+  let f=free(s);const salt=p.id+slot
+  p.slots.forEach((x,i)=>{if(i<slot&&!x.a){const t=pair(f,s.day,p.id+i);if(t)f=f.filter(a=>!t.includes(a))}})
+  return pair(f,s.day,salt)
+}
+function pair(f:Animal[],day:number,salt:string):[Animal,Animal]|null{
+  if(f.length<2)return null
+  const by=f.map(a=>({a,w:worthOn(a,day),h:mix(a.id,day,salt)})).sort((x,y)=>x.w-y.w||x.h-y.h),m=by.length>>1,top=(l:typeof by)=>l.reduce((b,x)=>x.h<b.h?x:b).a
+  return[top(by.slice(0,m)),top(by.slice(m))]
+}
+/** A squad with no captain gets one overnight, so doing nothing costs nothing. */
+export const armbands=(s:State,rnd:()=>number):Ev[]=>s.players.flatMap(p=>{const l=p.slots.filter(x=>x.a);return captain(p)||!l.length?[]:[{t:'cap',p:p.id,a:l[Math.floor(rnd()*l.length)].a!} as Ev]})
 /** Places left empty overnight: starred animals first, then anyone waiting. Nobody has to come back to keep playing. */
 export function refill(s:State,rnd:()=>number):Ev[]{
   const out:Ev[]=[];let left=free(s)

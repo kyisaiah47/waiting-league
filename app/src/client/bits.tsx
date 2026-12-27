@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useRef,useState} from 'preact/hooks'
 import type {ComponentChildren as Kids} from 'preact'
-import {worthOn,waitedDays,holder,owner,player} from '../league.ts'
+import {worthOn,waitedDays,holder,owner,player,captain} from '../league.ts'
 import type {Animal,State} from '../league.ts'
 import spots from './spots.json'
 import {ageText,stageOf,why} from '../score.ts'
@@ -36,18 +36,19 @@ export function Reasons({f,stage,name,what}:{f:number[],stage:number,name:string
 }
 export function AnimalTop({a,day,s}:{a:Animal,day:number,s:State}){
   const o=owner(s,a.id)
-  return <header class="who"><Sprite a={a}/><div><h2>{a.name}</h2><p>{facts(a)}</p><p>{a.home!==undefined?`Went home on day ${a.home}`:waitText(waitedDays(a,day))} at {s.shelters[a.shelter]}</p>{o&&<p class="fine">In {o.name}’s squad</p>}</div></header>
+  return <header class="who"><Sprite a={a}/><div><h2>{a.name}</h2><p>{facts(a)}</p><p>{a.home!==undefined?`Went home on day ${a.home}`:waitText(waitedDays(a,day))} at {s.shelters[a.shelter]}</p>{o&&<p class="fine">{captain(o)===a.id?'Captain of':'In'} {o.name}’s squad</p>}</div></header>
 }
 export const Line=({n,s,me,open}:{n:State['news'][number],s:State,me:string|null,open:(id:string)=>void})=>{
   const a=n.a?s.animals[n.a]:null,p=n.p?player(s,n.p):null,mine=!!n.p&&n.p===me,team=mine?'your squad':p?.name
-  const [head,sub]=n.k==='home'?[`${a!.name} went home`,p?`${many(n.pts!,'point')} for ${team}`:'Not in a squad that day. Still good news.']
+  const [head,sub]=n.k==='home'?[`${a!.name} went home`,p?(n.x2?`Captain! ${many(n.pts!,'point')} doubled for ${team}`:`${many(n.pts!,'point')} for ${team}`):'Not in a squad that day. Still good news.']
     :n.k==='worth'?[`${a!.name} is worth ${n.pts} now`,`Still waiting, in ${team}`]
-    :n.k==='back'?[`${a!.name} is waiting again`,p?`${many(n.pts!,'point')} and ${rm(n.rm!)} handed back`:'Back on the waiting board']
+    :n.k==='back'?[`${a!.name} is waiting again`,p?`${many(n.pts!*(n.x2?2:1),'point')} and ${rm(n.rm!)} handed back`:'Back on the waiting board']
     :n.k==='mistake'?[`${a!.name} is still waiting`,'That was marked by mistake. Points and money are undone.']
     :n.k==='new'?[`${a!.name} just got listed`,`Worth ${worthOn(a!,s.day)}, open to every squad`]
     :n.k==='pick'?[`${a!.name} joined ${team}`,'Stepped in for an animal that went home']
-    :n.k==='gift'?[`${mine?'You':p!.name} gave ${rm(n.rm!)}`,'Test gift to the shared pot']:[`${p!.name} joined the league`,'With a squad of 11']
-  return <li class={'line '+n.k+(mine?' mine':'')}><button disabled={!a} onClick={()=>a&&open(a.id)}>{a?<Face a={a}/>:<i class={'mark '+n.k}>{n.k==='gift'?'RM':p?.name.slice(0,1)}</i>}<span><b>{head}</b><small>{sub}</small></span>{n.k==='home'&&p&&<Tag n={n.pts!}/>}<time>{n.day===s.day?'Today':n.day===s.day-1?'Yesterday':`Day ${n.day}`}</time></button></li>
+    :n.k==='gift'?[`${mine?'You':p!.name} gave ${rm(n.rm!)}`,a?`In ${a.name}’s name, towards a vaccination (test)`:'Towards a vaccination (test)']
+    :n.k==='jab'?['One vaccination paid for',`Number ${n.pts} from this league. ${mine?'You':p!.name} finished it (test)`]:[`${p!.name} joined the league`,'With a squad of 11']
+  return <li class={'line '+n.k+(mine?' mine':'')}><button disabled={!a} onClick={()=>a&&open(a.id)}>{a?<Face a={a}/>:<i class={'mark '+n.k}>{n.k==='gift'||n.k==='jab'?'RM':p?.name.slice(0,1)}</i>}<span><b>{head}</b><small>{sub}</small></span>{n.k==='home'&&p&&<Tag n={n.pts!*(n.x2?2:1)}/>}<time>{n.day===s.day?'Today':n.day===s.day-1?'Yesterday':`Day ${n.day}`}</time></button></li>
 }
 export const useWide=()=>{const q='(min-width:940px)',[w,set]=useState(matchMedia(q).matches);useEffect(()=>{const m=matchMedia(q),f=()=>set(m.matches);m.addEventListener('change',f);return()=>m.removeEventListener('change',f)},[]);return w}
 export const useBusy=():[boolean,string,(f:()=>Promise<any>)=>Promise<boolean>,(s:string)=>void]=>{const [b,set]=useState(false),[no,say]=useState('');return[b,no,async f=>{set(true);say('');try{await f();return true}catch(e){say((e as Error).message);return false}finally{set(false)}},say]}
