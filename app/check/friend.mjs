@@ -1,5 +1,5 @@
 // A friend's animal goes home: does it run across your pitch as well? node check/friend.mjs URL OUTDIR
-import {chromium} from 'playwright-core';const [,,base,out]=process.argv,b=await chromium.launch({executablePath:process.env.CHROME,args:['--mute-audio','--use-angle=metal','--enable-gpu']}),bad=[]
+import {chromium} from 'playwright-core';const [,,base,out='/tmp/wl-friend']=process.argv,b=await chromium.launch({executablePath:process.env.CHROME,args:['--mute-audio','--use-angle=metal','--enable-gpu']}),bad=[]
 const page=async(w=390,h=844)=>{const p=await(await b.newContext({viewport:{width:w,height:h}})).newPage();p.on('pageerror',e=>bad.push(e.message));p.on('console',m=>m.type()==='error'&&bad.push(m.text()));return p}
 const A=await page(),B=await page(),D=await page(1440,900),R=await page()
 await A.goto(base);await A.locator('#team').fill('Mango United');await A.locator('button',{hasText:'Start a league with friends'}).click();await A.waitForSelector('.photo .nm')
