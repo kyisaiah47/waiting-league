@@ -83,7 +83,17 @@ Our weakest groups are animals a general AI calls hard (8% underpaid), then anim
 
 This is where ours clearly wins. But a player with their own trained model could **still gain about 20%**. With no prizes there is little reason to try.
 
-**How steady are these numbers?** They come from the public notebook, so anyone can repeat them. The same code on our own computer, with other versions of the same tools, gave a worst group of 6.8% (straight line 8.5%) and a cheater's gain of 24% (straight line 43%). Three other ways of splitting the animals averaged 7.6% and 25%, up to 27%. We did not re-split the straight line for cheating. We quote the notebook, also where our own computer looked better. Both sets are in `results/`.
+**How steady are these numbers?** They come from the public notebook, so anyone can repeat them. The same code on our own computer, with other versions of the same tools, gave a worst group of 6.8% (straight line 8.5%) and a cheater's gain of 24% (straight line 43%). Three other ways of splitting the animals on our computer averaged 7.6% and 25%. We quote the notebook, also where our own computer looked better. Both sets are in `results/`.
+
+**Is the gap to the straight line luck of the split?** No. The notebook trains both models and a new cheat again on ten splits of the animals (`ml/resplit.py`, `results/resplit.json`):
+
+| Ten splits | Ours | Straight line | Ours better in |
+|---|---|---|---|
+| A cheat's gain | 23% (18% to 28%) | 42% (35% to 49%) | 10 of 10 |
+| Average gap over ten groups | 2.3% | 3.1% | 10 of 10 |
+| Worst of the ten groups | 5.8% | 8.5% | 10 of 10 |
+
+The last two rows leave out the two groups a general AI chose, and those are where ours is weakest. With them in, the two models tie, so we still call fairness a tie. All ten splits use the same 14,993 animals, so this tests the split and not a new year of animals.
 
 The easy-versus-overlooked comparison from the first draft is not used as proof, because our own model chose those groups.
 

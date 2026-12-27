@@ -18,7 +18,7 @@ A game like this lives or dies on its points. If puppies are easy points, everyo
 |---|---|
 | Is every kind of animal an equally good pick? | Within about 3% on average, 8% at worst. A simple rule is off by up to 27% |
 | Do we need anything clever for that? | A straight-line model ties on fairness. Ours is harder to cheat |
-| Can a player with a strong model beat it? | A little: about 20% more points here, up to 27% with other splits of the data. With the straight-line model it would be 42% |
+| Can a player with a strong model beat it? | A little: about 20% more points on the main split, against 42% with the straight-line model. Section 3 repeats it on nine more splits |
 | Do a player's choices matter? | They change the kind of season. Only knowing more than our numbers seemed to win more often, and that gap could be chance. Doing nothing costs nothing |
 | What does it cost to run? | Nothing per prediction. The model is one small file of decision trees |
 
@@ -93,7 +93,17 @@ ax.set_yticks(y,[NAMES[k] for k in K]);ax.tick_params(length=0);ax.set_xlim(1,2.
 display(pd.DataFrame([{'Way to set points':NAMES[k],'Cheat with trees':f'{E[k][0]:.2f} ({E[k][1]:.2f} to {E[k][2]:.2f})','Cheat with straight lines':'{:.2f} ({:.2f} to {:.2f})'.format(*E[k+', straight-line cheat'])} for k in K]).style.hide(axis='index'))
 print('With a captain who counts double:',{NAMES[k]:E[k+', with captain'] for k in K})
 ''')
-md('''This is where the trees earn their place over the straight line: ours leaves less for both kinds of cheat. Other splits of the data gave ours up to 27%. We did not re-split the straight line, so compare the two only on this split. And because players win no money and no prizes, there is little reason to cheat in the first place.''')
+md('''**Is that gap luck?** One way of splitting the animals could flatter us. So both models are trained again on nine more splits, with a new cheat each time.''')
+script('resplit')
+code('''
+run('ml/resplit.py',T,'/tmp/points.npz','resplit.json','10')
+R=json.load(open('resplit.json'));r=pd.DataFrame(R['rows']);fig,ax=plt.subplots(figsize=(11,3.6));x=np.arange(len(r))
+ax.bar(x-.2,r.line_cheat*100,.38,color=GREY,label='Straight-line model');ax.bar(x+.2,r.ours_cheat*100,.38,color=GREEN,label='Ours')
+ax.set_xticks(x,['Main split']+[f'Split {i}' for i in x[1:]]);ax.tick_params(length=0);ax.set_ylabel('Extra points for a cheat, %');ax.set_title("What a cheat gains, on ten splits of the animals");ax.set_ylim(0,60);ax.legend(frameon=False,ncols=2,loc='upper right');plt.tight_layout();plt.show()
+M=R['mean'];print(f"A cheat gains {pc(M['ours_cheat'])} on average with ours ({pc(R['min']['ours_cheat'])} to {pc(R['max']['ours_cheat'])}), and {pc(M['line_cheat'])} with the straight line ({pc(R['min']['line_cheat'])} to {pc(R['max']['line_cheat'])}). Ours is harder to cheat in {R['ours_harder_to_cheat_in']} of {R['splits']} splits.")
+print(f"Fairness over the ten groups that need no outside AI: worst {pc(M['ours_worst'])} with ours and {pc(M['line_worst'])} with the straight line, average {pc(M['ours_average'])} and {pc(M['line_average'])}.")
+''')
+md('''This is where the trees earn their place over the straight line. The main split is kind to ours, so read the average of all ten too. And because players win no money and no prizes, there is little reason to cheat in the first place.''')
 md('''## 4. Is it a game? Do choices matter?
 Real seasons, replayed. Six teams, eleven animals each, fourteen weeks, with what really happened to each listing. One team makes choices, five never touch anything. A free place refills by itself overnight.
 

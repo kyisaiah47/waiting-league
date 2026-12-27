@@ -3,14 +3,14 @@ What if the animal nobody picks was worth the most?
 
 **[Watch the video](VIDEO_LINK) · [Play it](LIVE_LINK) · [Notebook](NOTEBOOK_LINK) · [Code](REPO_LINK)**
 
-You and up to five friends each keep a squad of 11 animals that are waiting for a home. When a rescuer confirms that one has found a family, its player scores. The longer an animal was likely to wait, the more it is worth. So an old black dog is about as good a pick as a puppy, and people look twice at animals they would scroll past.
+You and up to five friends each keep a squad of 11 animals that are waiting for a home. When a rescuer confirms that one has found a family, its player scores. The longer an animal was likely to wait, the more it is worth. So an old dog is about as good a pick as a puppy, and people look twice at animals they would scroll past.
 
 **Real:** the points, their tests, and a live league you can play now. **Made up:** the animals, shelters, sponsor and every payment.
 
 ## Why a league
 People already pay attention for months to athletes they will never meet, because a friend picked a different one. Charity leagues raise money that way: £3,400 in [one](https://justgiving.com/fundraising/fplcalm), £720 from 18 people in [another](https://www.justgiving.com/campaign/hfcfpl2526), where 40% went back as prizes. Both offer prizes. Ours has none and no entry fee, so we expect less per player.
 
-No buy-in, no prize, no weekly chore. Empty places refill overnight, and in 1,000 replayed seasons doing nothing did as well as choosing at random. Four choices are optional: the opening squad, a captain, who steps in, and swaps. No numbers-only plan clearly beat random. Small ones bring more homes. Big ones bring rare, big days, but about 8% fewer points. Someone who knows more than our model won 21% of leagues, against 17% for random choices. That could be chance.
+No buy-in, no prize, no weekly chore. Empty places refill overnight, and in 1,000 replayed seasons doing nothing did as well as choosing at random. Four choices are optional: the opening squad, a captain, who steps in, and swaps. No numbers-only plan clearly beat random. Small ones bring more homes. Big ones bring rare, big days, but about 8% fewer points. A simulated player with a stronger model won 21% of leagues, against 17% for random choices. That could be chance.
 
 **From liking to meeting.** Every waiting animal's card asks "Could Bruno be yours?" One tap tells the rescuer that somebody wants to meet, and that animal moves up the rescuer's list. A shared link opens straight on the animal. It changes no points.
 
@@ -35,7 +35,7 @@ Fair means every kind of animal earns the same per place in a squad. We checked 
 
 **On fairness, ours ties with a plain straight-line model.** It was better in only 60% of 400 redraws. So: as fair as the best simple model, not fairer.
 
-**Ours is harder to cheat.** We gave an attacker their own stronger model, trained on the same data, and let them take only the animals ours underpays. They gained 20%, against 42% with the straight line. Ours also sorts slow from fast slightly better for days 8 to 30 (AUC 0.692 against 0.677). Splitting the animals differently gave ours up to 27%. We did not re-split the straight line. A second kind of attacker gained 18% against 30%.
+**Ours is harder to cheat.** We gave an attacker their own stronger model, trained on the same data, and let them take only the animals ours underpays. They gained 20%, against 42% with the straight line. Ours also sorts slow from fast slightly better for days 8 to 30 (AUC 0.692 against 0.677). Over ten splits of the animals it averaged 23% against 42%, and ours won all ten. A second kind of attacker gained 18% against 30%.
 
 **What is still wrong:** animals a general AI calls hard are 8% underpaid. The oldest, and those with few photos, are 5% underpaid. The straight line gets these three closer, 1 to 4% over. We still chose ours, because cheats hurt every animal in the league. We searched twice for a fix, without tuning on the test groups. The best closed under one point of the gap and needed five models, so we kept ours.
 
@@ -47,7 +47,7 @@ The rescuer confirms in two taps. The points leave the table, the money goes bac
 - Only the rescuer's link can mark a home. The server checks every move, and a double tap counts once.
 - Sponsor money waits 14 days before it is ready to pay. A return in that time stops it. A later one is still taken back.
 - One league can mark ten homes a day. The sponsor's limit caps any damage.
-- An animal signed today counts from tomorrow, so a same-day tip is worth nothing. A tip about next week still helps, so receipts show when an animal was signed just before it went home.
+- An animal signed today counts from tomorrow (after opening day), so a same-day tip is worth nothing. A tip about next week still helps, so receipts show when an animal was signed just before it went home.
 - Rude names, web links and phone numbers are refused. New leagues, messages and gifts are limited.
 
 **Needed before real money:** in the demo, whoever starts a league also gets the rescuer's link, so judges can try both sides. A real league would give it only to a checked shelter, and a person would look at odd patterns.

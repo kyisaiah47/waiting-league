@@ -1,0 +1,111 @@
+{
+ "splits": 10,
+ "rows": [
+  {
+   "ours_cheat": 0.1979,
+   "line_cheat": 0.4189,
+   "ours_worst": 0.051,
+   "line_worst": 0.0823,
+   "ours_average": 0.0212,
+   "line_average": 0.0307
+  },
+  {
+   "ours_cheat": 0.2512,
+   "line_cheat": 0.3957,
+   "ours_worst": 0.0572,
+   "line_worst": 0.0819,
+   "ours_average": 0.0239,
+   "line_average": 0.0304
+  },
+  {
+   "ours_cheat": 0.1782,
+   "line_cheat": 0.3721,
+   "ours_worst": 0.0647,
+   "line_worst": 0.0854,
+   "ours_average": 0.0233,
+   "line_average": 0.0308
+  },
+  {
+   "ours_cheat": 0.2349,
+   "line_cheat": 0.4573,
+   "ours_worst": 0.0586,
+   "line_worst": 0.0811,
+   "ours_average": 0.0233,
+   "line_average": 0.0308
+  },
+  {
+   "ours_cheat": 0.2148,
+   "line_cheat": 0.4022,
+   "ours_worst": 0.0639,
+   "line_worst": 0.0888,
+   "ours_average": 0.0223,
+   "line_average": 0.032
+  },
+  {
+   "ours_cheat": 0.281,
+   "line_cheat": 0.4632,
+   "ours_worst": 0.0533,
+   "line_worst": 0.0875,
+   "ours_average": 0.0232,
+   "line_average": 0.0311
+  },
+  {
+   "ours_cheat": 0.2343,
+   "line_cheat": 0.3999,
+   "ours_worst": 0.0556,
+   "line_worst": 0.0876,
+   "ours_average": 0.0221,
+   "line_average": 0.0308
+  },
+  {
+   "ours_cheat": 0.2762,
+   "line_cheat": 0.4512,
+   "ours_worst": 0.048,
+   "line_worst": 0.0858,
+   "ours_average": 0.0222,
+   "line_average": 0.0322
+  },
+  {
+   "ours_cheat": 0.2647,
+   "line_cheat": 0.4894,
+   "ours_worst": 0.064,
+   "line_worst": 0.0797,
+   "ours_average": 0.0246,
+   "line_average": 0.0312
+  },
+  {
+   "ours_cheat": 0.2016,
+   "line_cheat": 0.3513,
+   "ours_worst": 0.0605,
+   "line_worst": 0.0905,
+   "ours_average": 0.0237,
+   "line_average": 0.0315
+  }
+ ],
+ "mean": {
+  "ours_cheat": 0.2335,
+  "line_cheat": 0.4201,
+  "ours_worst": 0.0577,
+  "line_worst": 0.0851,
+  "ours_average": 0.023,
+  "line_average": 0.0311
+ },
+ "min": {
+  "ours_cheat": 0.1782,
+  "line_cheat": 0.3513,
+  "ours_worst": 0.048,
+  "line_worst": 0.0797,
+  "ours_average": 0.0212,
+  "line_average": 0.0304
+ },
+ "max": {
+  "ours_cheat": 0.281,
+  "line_cheat": 0.4894,
+  "ours_worst": 0.0647,
+  "line_worst": 0.0905,
+  "ours_average": 0.0246,
+  "line_average": 0.0322
+ },
+ "ours_harder_to_cheat_in": 10,
+ "ours_fairer_on_average_in": 10
+}
