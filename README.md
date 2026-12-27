@@ -1,0 +1,40 @@
+# The Waiting League
+
+Fantasy football for shelter animals. You get a squad of 11 who are waiting for a home. When one finds a family, you score. The harder that home is to find, the more it is worth.
+
+Points come from a model trained on 14,993 past PetFinder.my listings. A sponsor pays for each point, up to a limit, and shelters share the pot evenly.
+
+**What is real and what is not:** the points model and its test results are real. The animals, shelters, sponsor and payments in the game are made up. No real money moves.
+
+## Run it
+```
+cd app
+npm install
+npm test
+npm run dev        # http://localhost:8797
+```
+Try it with friends: start a league, share the code, and open the rescuer's page on another phone.
+
+## How it fits together
+| Part | What it does |
+|---|---|
+| `app/src/league.ts` | The rules of the game, shared by the server and every page |
+| `app/src/score.ts` | Turns a listing into points and plain reasons. No outside AI service |
+| `app/src/worker.ts` | One small live server per league (Cloudflare Durable Object) |
+| `app/src/client/` | The game and the rescuer's page |
+| `app/check/live.mjs` | Six players and a rescuer in one league, checked for the same result on every screen |
+| `app/check/record.mjs` | Films three separate browsers in one league |
+| `ml/` | Training, fairness, loophole and replay checks |
+| `results/` | The numbers those checks produced |
+
+## Train it again
+Download the contest data from [PetFinder.my AI Fur Good](https://www.kaggle.com/competitions/petfinder-ai-fur-good) and keep it outside this repository. It may not be shared, so it is not here.
+```
+pip install pandas scikit-learn lightgbm
+python ml/export.py train.csv model.json check.json
+python ml/fairness.py train.csv fairness.json
+```
+Every animal is tested by a model that never saw it or its rescuer. See [RESULTS.md](RESULTS.md) for the numbers, including what did not work, and [MONEY.md](MONEY.md) for the money and its sources.
+
+## Credits
+Model data: PetFinder.my, through the Kaggle contest. Code: Apache 2.0. Text: CC BY 4.0. Fonts: Gabarito and Atkinson Hyperlegible Next, both OFL.

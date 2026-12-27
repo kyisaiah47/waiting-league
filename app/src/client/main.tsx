@@ -1,0 +1,101 @@
+import {render} from 'preact'
+import {useEffect,useMemo,useRef,useState} from 'preact/hooks'
+import * as L from '../league.ts'
+import type {Animal,State} from '../league.ts'
+import {keep,useLive,Live} from './net.ts'
+import {AnimalTop,Face,Line,Reasons,Sheet,Sprite,Tag,facts,kind,many,rm,stageOf,useBusy,useWide,waitText} from './bits.tsx'
+import {Park} from './park.tsx'
+import {Rescuer} from './rescuer.tsx'
+type Tab='squad'|'waiting'|'league'|'pot'
+export const go=(p:string)=>{history.pushState(null,'',p);dispatchEvent(new PopStateEvent('popstate'));scrollTo(0,0)}
+const useRoute=()=>{const [r,set]=useState(location.pathname);useEffect(()=>{const f=()=>set(location.pathname);addEventListener('popstate',f);return()=>removeEventListener('popstate',f)},[]);return r}
+const Made=()=><p class="made">Practice league. The animals, shelters and sponsor are made up, and no real money moves.</p>
+
+function Start(){
+  const [name,setName]=useState(keep.get('name')??''),[code,setCode]=useState(''),[mode,setMode]=useState<'new'|'code'>('new'),[busy,no,run,say]=useBusy()
+  const make=(solo:boolean)=>run(async()=>{const r=await fetch('/api/league',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,solo})}),j=await r.json() as any;if(!r.ok)throw Error(j.why);keep.set('name',name);keep.set('key:'+j.code,j.token);keep.set('rescuer:'+j.code,j.rescuer);go('/l/'+j.code)})
+  const last=keep.get('last')
+  return <main class="start"><div class="start-art" aria-hidden="true"><picture><source srcset="/art/start-tall.webp" media="(min-width:940px)"/><img src="/art/start.webp" alt=""/></picture></div>
+    <section class="start-card"><h1>The Waiting League</h1><p class="lead">Fantasy football for shelter animals. You get a squad of 11 who are waiting for a home. When one finds a family, you score. The harder it is to find that home, the bigger the score.</p>
+    {mode==='new'?<form onSubmit={e=>{e.preventDefault();make(true)}}><label for="team">Your team name</label><input id="team" value={name} onInput={e=>setName(e.currentTarget.value)} maxLength={18} required minLength={2} autocomplete="off" placeholder="Sunday Strays"/>{no&&<p class="no" role="alert">{no}</p>}
+      <div class="row"><button class="big" disabled={busy}>Play now</button><button type="button" class="plain" disabled={busy} onClick={()=>{if(name.trim().length<2)return say('Give your team a name first.');make(false)}}>Start a league with friends</button></div>
+      <p class="fine">Playing alone? Three computer teams join you.</p><p><button type="button" class="link" onClick={()=>{setMode('code');say('')}}>I have a league code</button>{last&&<> <button type="button" class="link" onClick={()=>go('/l/'+last)}>Back to league {last}</button></>}</p></form>
+    :<form onSubmit={e=>{e.preventDefault();const c=code.toUpperCase().replace(/[^A-Z]/g,'');c.length===4?go('/l/'+c):say('A code has four letters.')}}><label for="code">League code</label><input id="code" class="code" value={code} onInput={e=>setCode(e.currentTarget.value.toUpperCase())} maxLength={4} autocapitalize="characters" autocomplete="off" placeholder="KMRT"/>{no&&<p class="no" role="alert">{no}</p>}<div class="row"><button class="big">Open the league</button><button type="button" class="plain" onClick={()=>{setMode('new');say('')}}>Back</button></div></form>}
+    <Made/></section></main>
+}
+function Join({s,live}:{s:State,live:Live}){
+  const [name,setName]=useState(keep.get('name')??''),[busy,no,run]=useBusy(),full=s.players.length>=L.MAX_TEAMS
+  return <section class="paper join"><h2>{s.name}</h2><p>{many(s.players.length,'team')} so far: {s.players.map(p=>p.name).join(', ')}.</p>{full?<p>This league is full. You can still watch it live.</p>:<form onSubmit={e=>{e.preventDefault();run(async()=>{const r=await live.act({t:'join',name});keep.set('name',name);if(r.token){keep.set('key:'+s.code,r.token);live.key=r.token}live.set({me:r.me})})}}><label for="team">Your team name</label><input id="team" value={name} onInput={e=>setName(e.currentTarget.value)} maxLength={18} minLength={2} required autocomplete="off"/>{no&&<p class="no" role="alert">{no}</p>}<button class="big" disabled={busy}>Join with a squad of 11</button></form>}</section>
+}
+/** Same order for everybody all day, and never sorted by who has waited longest. */
+const mix=(id:string,day:number)=>{let h=day*7919+17;for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+function Board({s,me,pick,open}:{s:State,me:string|null,pick?:(a:Animal)=>void,open:(id:string)=>void}){
+  const [show,set]=useState<'all'|'dog'|'cat'|'star'>('all'),stars=(me&&L.player(s,me)?.stars)||[],ids=Object.keys(s.animals),
+    /** Animals a rescuer listed this week come first, the newest at the front. */
+    fresh=(a:Animal)=>a.typed&&s.day-a.from<7?ids.indexOf(a.id)+1:0,list=L.free(s).filter(a=>show==='all'||(show==='star'?stars.includes(a.id):(show==='dog')===!!a.f[0])).sort((a,b)=>fresh(b)-fresh(a)||mix(a.id,s.day)-mix(b.id,s.day))
+  return <><div class="pick-by" role="group" aria-label="Show">{([['all','Everyone'],['dog','Dogs'],['cat','Cats'],...(me?[['star','Starred']]:[])] as [typeof show,string][]).map(([k,t])=><button key={k} aria-pressed={show===k} onClick={()=>set(k)}>{t}</button>)}</div>
+    {list.length?<ul class="board">{list.map(a=><li key={a.id}><button onClick={()=>pick?pick(a):open(a.id)}><span class="pal"><Sprite a={a}/><Tag n={L.worthOn(a,s.day)}/>{stars.includes(a.id)&&<i class="star" aria-label="Starred"/>}</span><b>{a.name}</b><small>{facts(a)}</small></button></li>)}</ul>:<p class="empty">{show==='star'?'No stars yet. Star an animal and it steps in when a place is free.':'Nobody here right now.'}</p>}</>
+}
+function Waiting({s,me,open}:{s:State,me:string|null,open:(id:string)=>void}){return <section class="paper"><h2>Waiting for a home</h2><p class="lead2">These animals aren’t in anyone’s squad. Tap one to see what a home is worth, or to star it. Starred animals step in when you have a free place.</p><Board s={s} me={me} open={open}/></section>}
+function Table({s,me,open}:{s:State,me:string|null,open:(id:string)=>void}){return <ol class="table">{L.table(s).map(p=><li key={p.id} class={p.id===me?'me':''}><button onClick={()=>open(p.id)}><span class="pos">{L.place(s,p.id)}</span><span class="team"><b>{p.name}</b><small>{p.homes?many(p.homes,'animal')+' home':'No homes found yet'}{p.bot?' (computer team)':''}</small></span><span class="pts">{p.points}</span></button></li>)}</ol>}
+function League({s,me,live,open,team,busy,wide}:{s:State,me:string|null,live:Live,open:(id:string)=>void,team:(id:string)=>void,busy:boolean,wide:boolean}){
+  const [b,no,run]=useBusy(),[copied,setCopied]=useState(''),link=location.origin+'/l/'+s.code,resc=keep.get('rescuer:'+s.code),copy=(t:string,k:string)=>navigator.clipboard.writeText(t).then(()=>{setCopied(k);setTimeout(()=>setCopied(''),1800)}).catch(()=>setCopied(''))
+  return <section class="paper"><h2>{s.name}</h2><Table s={s} me={me} open={team}/>
+    {!s.solo&&s.players.length<L.MAX_TEAMS&&<div class="invite"><p>Friends join with this code</p><strong>{s.code}</strong><button class="plain" onClick={()=>copy(link,'l')}>{copied==='l'?'Copied':'Copy the link'}</button></div>}
+    {me===s.host&&!wide&&<div class="clock"><h3>Practice clock</h3>{L.over(s)?<p>The season is over. {many(s.receipts.filter(r=>r.kind==='home'&&!r.undone).length,'animal')} went home.</p>:<><p>In a real league, homes come from rescuers. Here you can move time forward and see who finds a home.</p><div class="row"><button class="big" disabled={b||busy} onClick={()=>run(()=>live.act({t:'clock',days:1}))}>Next day</button><button class="plain" disabled={b||busy} onClick={()=>run(()=>live.act({t:'clock',days:7}))}>Play a week</button></div></>}{no&&<p class="no" role="alert">{no}</p>}</div>}
+    {resc&&<div class="clock"><h3>The rescuer’s page</h3><p>A rescuer has their own page. That’s where an animal gets marked as home. Open it on another phone and watch every screen change.</p><div class="row"><a class="plain" href={`/r/${s.code}#${resc}`} target="_blank" rel="noopener">Open it</a><button class="plain" onClick={()=>copy(location.origin+`/r/${s.code}#${resc}`,'r')}>{copied==='r'?'Copied':'Copy the link'}</button></div></div>}
+    {(!wide||s.news.length>3||!s.news.length)&&<><h3>Everything so far</h3><ul class="feed">{s.news.map(n=><Line key={n.n} n={n} s={s} me={me} open={open}/>)}</ul>{!s.news.length&&<p class="empty">Nothing yet. The first home will show up here.</p>}</>}</section>
+}
+/** The donation bowl fills up to the sponsor's limit. */
+function Bowl({part}:{part:number}){const y=part>0?64-40*Math.min(1,part):70;return <svg class="bowl" viewBox="0 0 160 100" aria-hidden="true"><defs><clipPath id="b"><path d="M14 24h132l-13 58q-2 10-13 10H40q-11 0-13-10z"/></clipPath></defs><path d="M14 24h132l-13 58q-2 10-13 10H40q-11 0-13-10z" fill="#fff"/><g clip-path="url(#b)">{part>0&&<path class="fill" d={`M0 ${y+22}q20-8 40 0t40 0 40 0 40 0V110H0z`} fill="#FFC72E"/>}</g><path d="M14 24h132l-13 58q-2 10-13 10H40q-11 0-13-10z" fill="none" stroke="#12402F" stroke-width="4" stroke-linejoin="round"/><path d="M8 24h144" stroke="#12402F" stroke-width="7" stroke-linecap="round"/></svg>}
+function Pot({s,me,live,open}:{s:State,me:string|null,live:Live,open:(id:string)=>void}){
+  const [b,no,run]=useBusy(),given=L.sponsored(s),all=L.pot(s),S=s.sponsor,list=s.receipts.filter(r=>r.kind==='gift'||r.p||r.undone)
+  return <section class="paper"><h2>The shared pot</h2><div class="potline"><Bowl part={given/S.limit}/><p><strong>{rm(all)}</strong><span>for {s.shelters.length} shelters</span></p></div>
+    <p>{S.name} gives <b>{rm(S.perPoint)} a point</b>, up to <b>{rm(S.limit)}</b> this season. {given>=S.limit?'The limit is reached, so new points add no sponsor money.':`${rm(S.limit-given)} is left.`}</p>
+    <p>The pot is split evenly: about {rm(Math.floor(all/s.shelters.length*100)/100)} each for {s.shelters.join(', ')}. A shelter gets the same whoever goes home, and however fast.</p>
+    {me&&<div class="gift"><h3>Add a gift</h3><p>Only if you want to. It buys no points.</p><div class="row">{[5,10,25].map(x=><button key={x} class="plain" disabled={b} onClick={()=>run(()=>live.act({t:'gift',rm:x}))}>{rm(x)}</button>)}</div><p class="fine">Test payment. No card, no real money.</p>{no&&<p class="no" role="alert">{no}</p>}</div>}
+    <h3>Receipts</h3>{list.length?<ul class="receipts">{list.map(r=>{const a=r.a?s.animals[r.a]:null,p=r.p?L.player(s,r.p):null;return <li key={r.id} class={r.undone?'undone':''}><button disabled={!a} onClick={()=>a&&open(a.id)}>{a?<Face a={a}/>:<i class="mark gift">RM</i>}<span><b>{a?`${a.name}’s home`:`Gift from ${r.p===me?'you':p?.name}`}</b><small>{r.undone?(r.undone==='back'?'Handed back. The animal is waiting again.':'Undone. It was marked by mistake.'):a?`Day ${r.day}. ${many(r.pts,'point')} at ${rm(S.perPoint)} each${r.rm<(r.full??0)?`, cut to ${rm(r.rm)} by the limit`:''}`:`Day ${r.day}`}</small></span><b class="amt">{rm(r.rm)}</b></button></li>})}</ul>:<p class="empty">The first home writes the first receipt.</p>}
+    <p class="fine">Test money from a made-up sponsor. Paying per point is our idea and no sponsor has tried it yet.</p></section>
+}
+const How=({close}:{close:()=>void})=><Sheet close={close} label="How it works"><div class="how"><h2>How it works</h2><ol><li><b>You have 11 animals.</b> They’re all waiting for a home. Swap anyone, any time.</li><li><b>A rescuer says when one goes home.</b> The squad it was in gets its points.</li><li><b>The tag shows how hard it is to find a home.</b> If 9 dogs like Milo were waiting, about one would go home each week. So Milo is worth 9. After a week of waiting, and again after a month, the number usually goes up.</li><li><b>Points fill a shared pot.</b> A sponsor pays for each point, up to a limit, and the shelters share it evenly.</li></ol><p>You never have to come back to keep up. If a place is free overnight, a starred animal steps in. If you have no stars, someone who is waiting does.</p><p>An animal you sign today counts from tomorrow. If one comes back to the shelter, the points and money go back too, and it waits again.</p><p>There are no prizes, and nobody pays to play.</p><p class="fine">Quiet weeks happen. In replays of past listings, a squad of 11 in a league of six had its own animal go home in 57 of 100 weeks.</p></div></Sheet>
+
+function Game({code}:{code:string}){
+  const live=useLive(code,keep.get('key:'+code)),wide=useWide(),[tab,setTab]=useState<Tab>('squad'),[sheet,setSheet]=useState<{k:'animal',id:string}|{k:'slot',i:number,free?:boolean}|{k:'team',id:string}|{k:'how'}|null>(null),[busy,no,run,say]=useBusy()
+  const v=live?.v,s=v?.s;useEffect(()=>{if(s)keep.set('last',code)},[!!s]);useEffect(()=>{if(wide&&tab==='squad')setTab('league')},[wide])
+  // When one of yours goes home, you should be looking at the pitch.
+  const home=s?.players.find(p=>p.id===v!.me)?.homes??0,before=useRef(home);useEffect(()=>{if(home>before.current&&tab==='squad'||home>before.current&&wide)(wide?document.querySelector('.home'):window)?.scrollTo({top:0,behavior:'smooth'});before.current=home},[home])
+  if(v?.gone)return <main class="lost"><section class="paper"><h2>League {code}</h2><p>{v.gone}</p><button class="big" onClick={()=>go('/')}>Back to the start</button></section></main>
+  if(!live||!s)return <main class="lost"><p class="loading">Calling the animals over…</p></main>
+  const me=v!.me,my=me?L.player(s,me):null,shown=my??L.table(s)[0],openA=(id:string)=>{say('');setSheet({k:'animal',id})},close=()=>{setSheet(null);say('')}
+  const act=(m:Record<string,unknown>,after=close)=>run(()=>live.act(m)).then(ok=>{if(ok)after()})
+  const spot=(i:number)=>{say('');const x=shown.slots[i];if(x.a)setSheet({k:'slot',i});else if(my)setSheet({k:'slot',i,free:true})}
+  const panel=(t:Tab)=>t==='waiting'?<Waiting s={s} me={me} open={openA}/>:t==='league'?<League s={s} me={me} live={live} open={openA} team={id=>setSheet({k:'team',id})} busy={v!.busy} wide={wide}/>:t==='pot'?<Pot s={s} me={me} live={live} open={openA}/>:null
+  const slot=sheet?.k==='slot'?shown.slots[sheet.i]:null,A=sheet?.k==='animal'?s.animals[sheet.id]:slot?.a&&!(sheet as any).free?s.animals[slot.a]:null,T=sheet?.k==='team'?L.player(s,sheet.id):null
+  return <main class={'game t-'+tab}>
+    <section class="home"><header class="score"><div><h1>{shown.name}</h1><p class="sub">Day {s.day}. {my?'':'Watching. '}{s.players.length<2?'Waiting for friends':s.players.every(p=>p.points===shown.points)?'All level':`${['1st','2nd','3rd','4th','5th','6th'][L.place(s,shown.id)-1]} of ${s.players.length}`}</p></div><p class="total" key={shown.points}><strong>{shown.points}</strong><span>{shown.points===1?'point':'points'}</span></p></header>
+      <Park s={s} p={shown} live={live} open={spot} mine={!!my} how={()=>setSheet({k:'how'})}/>
+      {!my&&<Join s={s} live={live}/>}
+      <div class="paper now"><div class="nowhead"><h2 class="swipe">Just now</h2>{me===s.host&&!L.over(s)&&<div class="tick"><button class="big" disabled={busy||v!.busy} onClick={()=>act({t:'clock',days:1})}>Next day</button><button class="plain" disabled={busy||v!.busy} onClick={()=>act({t:'clock',days:7})}>Play a week</button></div>}</div>
+        {s.news.length?<ul class="feed">{s.news.slice(0,wide?3:5).map(n=><Line key={n.n} n={n} s={s} me={me} open={openA}/>)}</ul>:<p class="empty">Day {s.day}. Your squad is ready and waiting. The number on each tag is what a home is worth.</p>}
+        {no&&!sheet&&<p class="no" role="alert">{no}</p>}<Made/></div>
+    </section>
+    {(wide||tab!=='squad')&&<section class="side" key={tab}>{panel(tab==='squad'?'league':tab)}</section>}
+    <nav class="tabs" aria-label="Main">{([['squad','Squad'],['waiting','Waiting'],['league','League'],['pot','Pot']] as [Tab,string][]).filter(t=>!wide||t[0]!=='squad').map(([t,n])=><button key={t} aria-current={tab===t?'page':undefined} onClick={()=>{setTab(t);scrollTo(0,0)}}><Icon t={t}/>{n}</button>)}</nav>
+    {!v!.up&&<p class="offline" role="status">Connection lost. Trying again…</p>}
+    {sheet?.k==='how'&&<How close={close}/>}
+    {T&&<Sheet close={close} label={T.name} wide><div class="teamview"><h2>{T.name}</h2><p>{T.bot?'A computer team. ':''}{many(T.points,'point')}, {many(T.homes,'animal')} home.</p><ul class="board">{T.slots.filter(x=>x.a).map(x=>{const a=s.animals[x.a!];return <li key={a.id}><button onClick={()=>openA(a.id)}><span class="pal"><Sprite a={a}/><Tag n={L.worthOn(a,s.day)}/></span><b>{a.name}</b><small>{facts(a)}</small></button></li>})}</ul></div></Sheet>}
+    {A&&<Sheet key={A.id} close={close} label={A.name}><AnimalTop a={A} s={s} day={s.day}/>{A.home===undefined?<Reasons f={A.f} stage={stageOf(L.waitedDays(A,s.day))} name={A.name} what={(A.f[0]?'dog':'cat')+['',' after a week',' after a month'][stageOf(L.waitedDays(A,s.day))]}/>:<HomeNote s={s} a={A}/>}
+      {no&&<p class="no" role="alert">{no}</p>}
+      {my&&A.home===undefined&&<div class="row">{sheet!.k==='slot'?<button class="big" onClick={()=>setSheet({k:'slot',i:(sheet as any).i,free:true})}>Swap {A.name} for someone</button>:!L.owner(s,A.id)&&<PickRow s={s} my={my} a={A} act={act} busy={busy} choose={i=>act({t:'pick',slot:i,a:A.id})}/>}</div>}</Sheet>}
+    {sheet?.k==='slot'&&sheet.free&&my&&<Sheet close={close} label="Choose an animal" wide><h2>{slot?.a?`Who steps in for ${s.animals[slot.a].name}?`:slot?.was?`${s.animals[slot.was].name} went home. Who’s next?`:'Who joins?'}</h2><p class="lead2">{s.day===1?'Counts right away on opening day.':'Counts for you from tomorrow.'}{!slot?.a&&' If you don’t choose, someone steps in overnight.'}</p>{no&&<p class="no" role="alert">{no}</p>}<Board s={s} me={me} open={openA} pick={a=>act({t:'pick',slot:sheet.i,a:a.id})}/></Sheet>}
+  </main>
+}
+function HomeNote({s,a}:{s:State,a:Animal}){const r=s.receipts.find(r=>r.a===a.id&&!r.undone),p=r?.p&&L.player(s,r.p);return <div class="receipt"><h3>{a.name} went home on day {a.home}</h3>{p?<><p>{many(r!.pts,'point')} for {p.name}.</p><p>{a.name}’s home added <b>{rm(r!.rm)}</b> to the shared pot.{r!.rm<(r!.full??0)?' The sponsor’s limit cut it short.':''}</p></>:<p>No squad had {a.name} that day, so there are no points. It’s still the best news.</p>}<p class="fine">Test payment. No real money moved.</p></div>}
+function PickRow({s,my,a,act,busy,choose}:{s:State,my:L.Player,a:Animal,act:(m:any,f?:()=>void)=>void,busy:boolean,choose:(i:number)=>void}){
+  const on=my.stars.includes(a.id),open=my.slots.findIndex(x=>!x.a),[swap,setSwap]=useState(false)
+  if(swap)return <div class="swap"><p>Who makes room for {a.name}?</p><ul class="board small">{my.slots.map((x,i)=>x.a&&<li key={i}><button disabled={busy} onClick={()=>choose(i)}><span class="pal"><Sprite a={s.animals[x.a]}/><Tag n={L.worthOn(s.animals[x.a],s.day)}/></span><b>{s.animals[x.a].name}</b></button></li>)}</ul></div>
+  return <>{open>=0?<button class="big" disabled={busy} onClick={()=>choose(open)}>Sign {a.name}</button>:<button class="big" onClick={()=>setSwap(true)}>Swap into my squad</button>}<button class="plain" disabled={busy} onClick={()=>act({t:'star',a:a.id,on:!on},()=>{})}>{on?'Remove star':'Star'}</button></>
+}
+const Icon=({t}:{t:Tab})=><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">{t==='squad'?<><ellipse cx="14" cy="18.5" rx="5.6" ry="4.6" fill="currentColor"/><circle cx="6.5" cy="13" r="1.7" fill="currentColor"/><circle cx="11" cy="8.5" r="1.8" fill="currentColor"/><circle cx="17" cy="8.5" r="1.8" fill="currentColor"/><circle cx="21.5" cy="13" r="1.7" fill="currentColor"/></>:t==='waiting'?<><path d="M4 14L14 5l10 9M7 12v11h14V12"/><path d="M11.5 23v-6h5v6"/></>:t==='league'?<><path d="M9 5h10v6a5 5 0 0 1-10 0zM9 7H5c0 4 2 5 4 5M19 7h4c0 4-2 5-4 5M14 16v4M9.5 23h9"/></>:<><path d="M4 12h20l-2.5 9q-.5 2-2.5 2H9q-2 0-2.5-2z"/><path d="M9 8q1-3 5-3t5 3"/></>}</svg>
+function App(){const r=useRoute(),g=r.match(/^\/l\/([A-Za-z]{4})\/?$/),d=r.match(/^\/r\/([A-Za-z]{4})\/?$/);return g?<Game key={g[1]} code={g[1].toUpperCase()}/>:d?<Rescuer code={d[1].toUpperCase()}/>:<Start/>}
+render(<App/>,document.getElementById('app')!)

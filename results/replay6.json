@@ -1,0 +1,30 @@
+[
+ {
+  "squad": 11,
+  "picks": "anyone",
+  "own_homes_week": 0.84,
+  "weeks_with_own_home": 0.565,
+  "weeks_with_two": 0.199,
+  "longest_wait_days": 25.8,
+  "days_with_league_home": 0.514,
+  "league_homes_week": 5.0,
+  "weeks_with_home_or_worth_change": 0.843,
+  "points_week": 9.7,
+  "lead_changes_14w": 3.5,
+  "league_days_per_week_p10": 2.0
+ },
+ {
+  "squad": 11,
+  "picks": "newest",
+  "own_homes_week": 1.13,
+  "weeks_with_own_home": 0.646,
+  "weeks_with_two": 0.312,
+  "longest_wait_days": 22.7,
+  "days_with_league_home": 0.599,
+  "league_homes_week": 6.8,
+  "weeks_with_home_or_worth_change": 0.931,
+  "points_week": 9.1,
+  "lead_changes_14w": 4.4,
+  "league_days_per_week_p10": 2.0
+ }
+]

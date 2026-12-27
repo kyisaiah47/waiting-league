@@ -1,0 +1,7 @@
+// Frames of one animal going home, on phone and desktop: node check/trot.mjs URL OUTDIR
+import {chromium} from 'playwright-core';const [,,base,out]=process.argv,b=await chromium.launch({executablePath:process.env.CHROME,args:['--mute-audio','--use-angle=metal','--enable-gpu']})
+for(const [k,width,height] of [['p',390,844],['d',1440,900]]){const p=await(await b.newContext({viewport:{width,height}})).newPage(),bad=[];p.on('pageerror',e=>bad.push(e.message));p.on('console',m=>m.type()==='error'&&bad.push(m.text()));await p.goto(base);await p.locator('#team').fill('Mango United');await p.locator('button.big').first().click();await p.waitForSelector('.alive',{timeout:15000}).catch(()=>bad.push('motion never started'));await p.waitForTimeout(800)
+  let n=0;for(;n<40;n++){const c=await p.evaluate(()=>document.querySelectorAll('.cheer').length);if(c)break;const next=p.getByRole('button',{name:'Next day'}).first();if(await next.isEnabled())await next.click();for(let i=0;i<8&&!await p.locator('.cheer').count();i++)await p.waitForTimeout(40)}
+  for(let i=0;i<10;i++){await p.screenshot({path:`${out}/trot-${k}${i}.png`,clip:{x:0,y:0,width:Math.min(width,850),height:Math.min(height,720)}});await p.waitForTimeout(90)}
+  console.log(k,'days to a home',n,bad.length?bad:'no page errors');await p.waitForTimeout(3000);console.log(k,'frames a second',await p.evaluate(()=>new Promise(r=>{let n=0,t=performance.now(),f=()=>{n++;performance.now()-t<2000?requestAnimationFrame(f):r(n/2)};f()})))}
+await b.close()

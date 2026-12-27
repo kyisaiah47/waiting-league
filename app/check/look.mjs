@@ -1,0 +1,3 @@
+// One quick look at the squad screen beside the mock: node check/look.mjs URL OUTDIR
+import {chromium} from 'playwright-core';const [,,base,out]=process.argv,b=await chromium.launch({executablePath:process.env.CHROME,args:['--mute-audio']})
+await Promise.all([['p',390,844,2],['d',1440,900,1],['s',360,640,2]].map(async([k,width,height,q])=>{const p=await(await b.newContext({viewport:{width,height},deviceScaleFactor:q})).newPage();await p.goto(base);await p.locator('#team').fill('Mango United');await p.locator('button.big').first().click();await p.waitForSelector('.photo .nm');await p.waitForTimeout(1500);await p.screenshot({path:`${out}/look-${k}.png`})}));await b.close()

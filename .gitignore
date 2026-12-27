@@ -1,0 +1,14 @@
+node_modules/
+.wrangler/
+__pycache__/
+.DS_Store
+data-private/
+*.npz
+*.npy
+*.csv
+app/public/build/
+art/astra-motion/demo.html
+art/astra-motion/joints.json
+art/astra-motion/*.webp
+art/astra-motion/sprites/
+art/**/log.txt

@@ -1,0 +1,105 @@
+# sheet rows: name | coat and look (drawn) | age months | size 1-4 | fur 1-3 | sex 1m 2f
+[dog1]
+Milo|tan short-coated village dog, one ear up and one ear folded, white chest|14|2|1|1
+Kaya|chocolate brown puppy with green-gold eyes and big paws|3|2|1|2
+Bruno|large black dog with grey muzzle, calm eyes|96|3|1|1
+Teh|cream dog with curly tail and black nose|20|2|2|2
+Pickle|small scruffy grey terrier mix with beard|40|1|3|1
+Roti|golden-brown puppy with floppy ears, tilting head|2|2|1|1
+Olive|black and tan slim dog with tall pointed ears|30|2|1|2
+Domino|white dog with black patches over one eye|18|3|1|1
+Satay|brindle stocky dog with broad head and soft smile|52|3|1|1
+Pandan|tiny white fluffy dog with brown ears|60|1|3|2
+Biscuit|fawn dog with dark mask and wrinkled brow|26|2|1|1
+Luna|black puppy with white toes and white chest star|3|2|1|2
+[dog2]
+Mango|orange-tan dog with fox face and bushy tail|11|2|2|1
+Suki|small black and white puppy with spotted nose|2|1|1|2
+Rocky|big reddish-brown dog with folded ears|44|3|1|1
+Bean|tiny brown pinscher-like dog with large ears|36|1|1|1
+Coco|dark brown wavy-coated spaniel mix|72|2|3|2
+Nori|solid black dog with one white paw|22|2|1|2
+Waffle|yellow puppy with pink nose|3|3|1|1
+Tango|tan dog with only three legs, standing proudly|33|2|1|1
+Hana|white long-legged dog with tan ears|16|3|1|2
+Jagung|blond scruffy dog with fringe over eyes|28|2|3|1
+Otis|old brown and white hound with droopy ears|108|3|1|1
+Pip|cream puppy with grey ears|2|1|2|1
+[dog3]
+Kopi|dark coffee-brown village dog with amber eyes|24|2|1|1
+Melur|white puppy with one black ear|3|2|1|2
+Bandit|grey and white husky mix with pale eyes|30|3|3|1
+Laksa|ginger short-coated dog with white blaze|13|2|1|2
+Moose|very large fawn dog with black muzzle|38|4|1|1
+Pearl|small white poodle mix with tidy curls|84|1|3|2
+Chip|tan and white puppy with freckled muzzle|2|2|1|1
+Shadow|black long-haired dog with gentle eyes|66|3|3|1
+Tilly|brown and white patchwork dog with short legs|48|1|2|2
+Rusty|rust-red dog with wiry coat|57|2|2|1
+Mochi|round cream puppy with tiny ears|2|1|2|2
+Ziggy|speckled blue-grey cattle dog mix with tan legs|19|2|1|1
+[dog4]
+Durian|sandy dog with spiky short fur on neck|21|2|2|1
+Sesame|salt-and-pepper small dog with bushy eyebrows|90|1|3|1
+Ginger|light ginger dog with curled tail and white socks|10|2|1|2
+Atlas|big black and brown dog with broad chest|41|4|1|1
+Poppy|brown puppy with white face stripe|3|1|1|2
+Scout|white and brown pointer mix with ticked legs|27|3|1|1
+Nala|sleek honey-coloured dog with dark eyes|35|2|1|2
+Bubur|fluffy off-white dog with brown patch on back|15|2|3|1
+Fern|small tan dog with very large upright ears|12|1|1|2
+Duke|old black labrador mix with white chin|120|3|1|1
+Peanut|short brown dachshund mix with long body|62|1|1|1
+Sunny|pale yellow puppy sitting crooked, ears uneven|2|2|1|1
+[cat1]
+Oyen|orange tabby cat with round cheeks, confident|18|2|1|1
+Cotton|white kitten with blue eyes|2|1|1|2
+Inky|solid black cat with yellow eyes|30|2|1|1
+Tompok|white cat with black cow patches|24|2|1|2
+Misty|grey tabby with green eyes|40|2|1|2
+Clove|tortoiseshell cat with orange and black patches|52|2|1|2
+Pepper|grey kitten with striped legs|2|1|1|1
+Sambal|calico cat with bent short tail|20|2|1|2
+Smokey|solid grey-blue short-haired cat with copper eyes|34|2|1|1
+Butter|cream longhaired cat with fluffy chest|46|2|3|1
+Tiger|brown tabby with bold stripes and white chin|15|2|1|1
+Boots|black cat with white paws and white bib|28|2|1|1
+[cat2]
+Kiki|orange and white kitten with big ears|2|1|1|2
+Ash|dark grey tabby cat with one torn ear tip|64|2|1|1
+Jasmine|white cat with orange tail and orange head patch|22|2|1|2
+Momo|cream kitten with darker ears|3|1|1|1
+Olly|old orange cat with faded face and kind eyes|132|3|1|1
+Lada|black kitten with green eyes|2|1|1|2
+Hazel|brown spotted tabby with short tail|17|2|1|2
+Snowy|longhaired white cat with golden eyes|70|2|3|2
+Comet|grey and white cat with a pink nose|26|2|1|1
+Dot|white kitten with one black spot on forehead|2|1|1|2
+Truffle|dark tortoiseshell longhaired cat|49|2|3|2
+Ringo|orange tabby with ringed tail and only one eye|38|2|1|1
+[cat3]
+Mimi|pale calico kitten|2|1|1|2
+Raja|large brown tabby with thick neck ruff|58|3|2|1
+Bella|siamese-looking cream cat with dark face and blue eyes|29|2|1|2
+Kicap|glossy black cat with short bobbed tail|19|2|1|1
+Lemon|light orange kitten with white tummy|3|1|1|1
+Willow|slim silver tabby with long legs|23|1|1|2
+Patches|white cat with grey tabby patches|44|2|1|2
+Mocha|chocolate brown short-haired cat|31|2|1|1
+Pudding|round cream and orange cat|80|3|1|1
+Sprout|grey tabby kitten with huge eyes|2|1|1|2
+Ember|dark ginger longhaired cat|37|2|3|2
+Panda|black and white cat with black eye patches|13|2|1|1
+[cat4]
+Nutmeg|brown tabby kitten with white paws|3|1|1|2
+Socks|grey cat with four white socks|25|2|1|1
+Rosie|orange and cream female cat with freckled nose|42|2|1|2
+Zorro|white cat with a black mask|21|2|1|1
+Pebble|solid light grey kitten|2|1|1|1
+Marble|swirled silver and black tabby|33|2|1|2
+Honey|golden longhaired cat with tufted ears|54|2|3|2
+Chai|light brown tabby with bobbed tail|16|2|1|1
+Midnight|old black cat with a few white hairs|110|2|1|2
+Tofu|plump white cat with pink ears|48|3|1|1
+Biji|tiny tortoiseshell kitten|2|1|1|2
+Leo|big fluffy orange cat with mane-like ruff|36|3|3|1
